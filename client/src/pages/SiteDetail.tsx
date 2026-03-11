@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useRef, useEffect, Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "wouter";
 import { motion } from "framer-motion";
 import {
   Globe, ExternalLink, AlertCircle, Loader2, FileText,
-  Link2, Eye, MessageSquare, Search, Sparkles,
+  Link2, Eye, MessageSquare, Search, Sparkles, ChevronDown, Check, Hash, AlignJustify,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,20 @@ export default function SiteDetail() {
   const [urlSearch, setUrlSearch] = useState("");
   const [promptSearch, setPromptSearch] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [groupBy, setGroupBy] = useState<"none" | "topic">("none");
+  const [groupByOpen, setGroupByOpen] = useState(false);
+  const groupByRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (groupByRef.current && !groupByRef.current.contains(e.target as Node)) {
+        setGroupByOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
 
   const { data: site, isLoading, isError } = useQuery<Site>({
     queryKey: ["/api/sites", Number(id)],
@@ -236,6 +249,43 @@ export default function SiteDetail() {
               data-testid="input-prompt-search"
               className="w-full max-w-sm h-9 px-3 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-zinc-300 dark:focus:ring-zinc-600"
             />
+            {/* Group by dropdown */}
+            <div className="relative" ref={groupByRef}>
+              <button
+                onClick={() => setGroupByOpen(o => !o)}
+                data-testid="button-group-by"
+                className="flex items-center gap-1.5 h-9 px-3 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-foreground hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors font-medium"
+              >
+                {groupBy === "topic" ? <Hash className="w-3.5 h-3.5 text-muted-foreground" /> : <AlignJustify className="w-3.5 h-3.5 text-muted-foreground" />}
+                Group by: {groupBy === "topic" ? "Topic" : "None"}
+                <ChevronDown className="w-3.5 h-3.5 text-muted-foreground ml-0.5" />
+              </button>
+              {groupByOpen && (
+                <div className="absolute top-full left-0 mt-1 w-52 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg z-50 py-1">
+                  <div className="px-3 py-1.5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Group by</div>
+                  <button
+                    onClick={() => { setGroupBy("none"); setGroupByOpen(false); }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-left"
+                    data-testid="groupby-none"
+                  >
+                    <AlignJustify className="w-3.5 h-3.5 text-muted-foreground" />
+                    <span className="flex-1">None (Prompts)</span>
+                    <span className="text-xs text-muted-foreground">{filteredPrompts.length} prompts</span>
+                    {groupBy === "none" && <Check className="w-3.5 h-3.5 text-foreground" />}
+                  </button>
+                  <button
+                    onClick={() => { setGroupBy("topic"); setGroupByOpen(false); }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-left"
+                    data-testid="groupby-topic"
+                  >
+                    <Hash className="w-3.5 h-3.5 text-muted-foreground" />
+                    <span className="flex-1">Topic</span>
+                    <span className="text-xs text-muted-foreground">{new Set(filteredPrompts.map(p => p.topicString ?? "Uncategorised")).size} topics</span>
+                    {groupBy === "topic" && <Check className="w-3.5 h-3.5 text-foreground" />}
+                  </button>
+                </div>
+              )}
+            </div>
             <div className="flex items-center gap-3 ml-auto shrink-0">
               {isGenerating && (
                 <div className="flex items-center gap-2" data-testid="generation-progress">
@@ -274,6 +324,59 @@ export default function SiteDetail() {
           <div className="flex-1 overflow-y-auto">
             {filteredPrompts.length === 0 ? (
               <EmptyState icon={MessageSquare} text={promptSearch ? "No prompts match your search." : "No prompts generated yet."} />
+            ) : groupBy === "topic" ? (
+              (() => {
+                const groups = filteredPrompts.reduce<Record<string, Prompt[]>>((acc, p) => {
+                  const key = p.topicString ?? "Uncategorised";
+                  (acc[key] = acc[key] || []).push(p);
+                  return acc;
+                }, {});
+                return (
+                  <table className="w-full">
+                    <thead className="sticky top-0 bg-background border-b border-border">
+                      <tr>
+                        <th className="pl-8 pr-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Prompt</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider w-32">Intent</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider w-28">Stage</th>
+                        <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider w-28">Model</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Object.entries(groups).map(([topic, prompts]) => (
+                        <Fragment key={`group-${topic}`}>
+                          <tr className="bg-zinc-50 dark:bg-zinc-900/60 border-b border-zinc-200 dark:border-zinc-800">
+                            <td colSpan={4} className="pl-8 pr-4 py-2">
+                              <div className="flex items-center gap-2">
+                                <Hash className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                                <span className="text-sm font-semibold text-foreground">{topic}</span>
+                                <span className="text-xs text-muted-foreground">{prompts.length} prompts</span>
+                              </div>
+                            </td>
+                          </tr>
+                          {prompts.map((prompt, i) => (
+                            <tr
+                              key={prompt.id}
+                              className="border-b border-zinc-100 dark:border-zinc-800/60 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors"
+                              data-testid={`prompt-row-${i}`}
+                            >
+                              <td className="pl-10 pr-4 py-3">
+                                <p className="text-sm text-foreground">{prompt.prompt}</p>
+                              </td>
+                              <td className="px-4 py-3">
+                                <span className="text-xs bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 rounded-full px-2 py-0.5 capitalize">
+                                  {prompt.intent ?? "—"}
+                                </span>
+                              </td>
+                              <td className="px-4 py-3 text-sm text-muted-foreground capitalize">{prompt.journeyStage ?? "—"}</td>
+                              <td className="px-4 py-3 text-sm text-muted-foreground font-mono text-xs">{prompt.model ?? "—"}</td>
+                            </tr>
+                          ))}
+                        </Fragment>
+                      ))}
+                    </tbody>
+                  </table>
+                );
+              })()
             ) : (
               <table className="w-full">
                 <thead className="sticky top-0 bg-background border-b border-border">
@@ -302,12 +405,8 @@ export default function SiteDetail() {
                           {prompt.intent ?? "—"}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-sm text-muted-foreground capitalize">
-                        {prompt.journeyStage ?? "—"}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-muted-foreground font-mono text-xs">
-                        {prompt.model ?? "—"}
-                      </td>
+                      <td className="px-4 py-3 text-sm text-muted-foreground capitalize">{prompt.journeyStage ?? "—"}</td>
+                      <td className="px-4 py-3 text-sm text-muted-foreground font-mono text-xs">{prompt.model ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>
