@@ -108,32 +108,6 @@ export function AppSidebar() {
           </SidebarGroup>
         )}
 
-        {pages && pages.length > 0 && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Saved Pages</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {pages.map((page) => (
-                  <SidebarMenuItem key={page.id}>
-                    <SidebarMenuButton asChild className="h-auto py-2">
-                      <Link href="/data">
-                        <Globe className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                        <div className="flex flex-col min-w-0">
-                          <span className="text-xs font-medium truncate leading-snug">
-                            {page.title ?? page.pageUrl}
-                          </span>
-                          <span className="text-xs text-muted-foreground">
-                            {page.prompts.length} prompt{page.prompts.length !== 1 ? "s" : ""}
-                          </span>
-                        </div>
-                      </Link>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
       </SidebarContent>
 
       <SidebarFooter className="px-4 py-3 border-t border-sidebar-border">
