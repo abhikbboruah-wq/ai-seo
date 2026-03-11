@@ -174,9 +174,6 @@ export default function SiteDetail() {
                     style={{ width: `${pct}%` }}
                   />
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  <span className="text-foreground font-semibold">{covered.toLocaleString()}</span> of {total.toLocaleString()} pages analysed
-                </p>
               </div>
             );
           })()}
