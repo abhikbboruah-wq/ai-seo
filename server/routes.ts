@@ -137,7 +137,7 @@ export async function registerRoutes(
         return res.status(400).json({ message: 'No seed URLs found for this site' });
       }
 
-      const WEBHOOK = 'https://n8n-dev.toolsforscale.com/webhook/auto-generate-prompts';
+      const WEBHOOK = 'https://n8n-dev.toolsforscale.com/webhook/auto-generate-prompt';
 
       // Cancel any existing run for this site before starting a new one
       activeGenerations.get(id)?.abort();
