@@ -313,6 +313,15 @@ export async function registerRoutes(
     }
   });
 
+  // PATCH site settings (country, etc.)
+  app.patch('/api/sites/:id/settings', async (req, res) => {
+    const id = Number(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ message: 'Invalid id' });
+    const { country } = req.body;
+    const site = await storage.updateSiteSettings(id, { country });
+    res.json(site);
+  });
+
   // DELETE a site by id
   app.delete('/api/sites/:id', async (req, res) => {
     const id = Number(req.params.id);

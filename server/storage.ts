@@ -19,6 +19,7 @@ export interface IStorage {
   registerDomain(domain: string): Promise<Site>;
   saveSeedUrls(data: SaveSeedUrls): Promise<Site>;
   batchSaveSeedUrls(records: SaveSeedUrls[]): Promise<{ saved: number; domains: string[] }>;
+  updateSiteSettings(id: number, settings: { country?: string }): Promise<Site>;
   deleteSite(id: number): Promise<void>;
 }
 
@@ -174,6 +175,15 @@ export class DatabaseStorage implements IStorage {
       domains.push(site.domain);
     }
     return { saved: domains.length, domains };
+  }
+
+  async updateSiteSettings(id: number, settings: { country?: string }): Promise<Site> {
+    const [site] = await db
+      .update(sites)
+      .set({ ...settings, updatedAt: new Date() })
+      .where(eq(sites.id, id))
+      .returning();
+    return site;
   }
 
   async deleteSite(id: number): Promise<void> {

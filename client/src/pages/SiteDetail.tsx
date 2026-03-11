@@ -4,14 +4,14 @@ import { useParams } from "wouter";
 import { motion } from "framer-motion";
 import {
   Globe, ExternalLink, AlertCircle, Loader2, FileText,
-  Link2, Eye, MessageSquare, Search, Sparkles, ChevronRight, Play, Check,
+  Link2, Eye, MessageSquare, Search, Sparkles, ChevronRight, Play, Check, Settings,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Site, PageWithPrompts, Prompt } from "@shared/schema";
 import { SiAnthropic, SiGooglegemini, SiOpenai, SiPerplexity } from "react-icons/si";
 
@@ -23,6 +23,90 @@ const AI_MODELS = [
 ] as const;
 
 type ModelId = typeof AI_MODELS[number]["id"];
+
+const COUNTRIES = [
+  { code: "AU", name: "Australia" },
+  { code: "US", name: "United States" },
+  { code: "GB", name: "United Kingdom" },
+  { code: "CA", name: "Canada" },
+  { code: "NZ", name: "New Zealand" },
+  { code: "SG", name: "Singapore" },
+  { code: "IN", name: "India" },
+  { code: "DE", name: "Germany" },
+  { code: "FR", name: "France" },
+  { code: "JP", name: "Japan" },
+  { code: "BR", name: "Brazil" },
+  { code: "MX", name: "Mexico" },
+  { code: "ZA", name: "South Africa" },
+  { code: "AE", name: "United Arab Emirates" },
+  { code: "NG", name: "Nigeria" },
+  { code: "PH", name: "Philippines" },
+  { code: "ID", name: "Indonesia" },
+  { code: "MY", name: "Malaysia" },
+  { code: "TH", name: "Thailand" },
+  { code: "KR", name: "South Korea" },
+];
+
+function SettingsPanel({ site }: { site: Site }) {
+  const { toast } = useToast();
+  const [country, setCountry] = useState(site.country ?? "");
+
+  const settingsMutation = useMutation({
+    mutationFn: async (country: string) => {
+      const res = await apiRequest("PATCH", `/api/sites/${site.id}/settings`, { country });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/sites", site.id] });
+      queryClient.invalidateQueries({ queryKey: ["/api/sites"] });
+      toast({ title: "Settings saved" });
+    },
+    onError: () => toast({ title: "Failed to save settings", variant: "destructive" }),
+  });
+
+  return (
+    <div className="max-w-lg">
+      <h2 className="text-base font-semibold text-foreground mb-1">Project Settings</h2>
+      <p className="text-sm text-muted-foreground mb-6">Configure settings for {site.domain}</p>
+
+      <div className="rounded-xl border border-border bg-card p-6 space-y-5">
+        <div>
+          <label className="block text-sm font-medium text-foreground mb-1.5" htmlFor="country-select">
+            Target Country
+          </label>
+          <p className="text-xs text-muted-foreground mb-3">
+            The country context used when running prompts and measuring AI visibility.
+          </p>
+          <select
+            id="country-select"
+            data-testid="select-country"
+            value={country}
+            onChange={e => setCountry(e.target.value)}
+            className="w-full h-9 px-3 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-zinc-300 dark:focus:ring-zinc-600"
+          >
+            <option value="">— Select a country —</option>
+            {COUNTRIES.map(c => (
+              <option key={c.code} value={c.code}>{c.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex justify-end pt-2 border-t border-border">
+          <Button
+            size="sm"
+            data-testid="button-save-settings"
+            disabled={settingsMutation.isPending}
+            onClick={() => settingsMutation.mutate(country)}
+            className="gap-2"
+          >
+            {settingsMutation.isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+            Save settings
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const TAB_CLASS =
   "rounded-none border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-3 text-sm font-medium text-muted-foreground data-[state=active]:text-foreground gap-2";
@@ -298,6 +382,10 @@ export default function SiteDetail() {
               <FileText className="w-3.5 h-3.5" />
               Pages
               <Badge>{sitePages.length}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="settings" data-testid="tab-settings" className={TAB_CLASS}>
+              <Settings className="w-3.5 h-3.5" />
+              Settings
             </TabsTrigger>
           </TabsList>
         </div>
@@ -584,6 +672,12 @@ export default function SiteDetail() {
             )}
           </div>
         </TabsContent>
+
+        {/* Settings tab */}
+        <TabsContent value="settings" className="flex-1 overflow-y-auto mt-0 p-8">
+          <SettingsPanel site={site} />
+        </TabsContent>
+
       </Tabs>
 
       {/* Model Picker Modal */}

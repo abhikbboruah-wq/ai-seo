@@ -33,6 +33,7 @@ export const sites = pgTable("sites", {
   domain: text("domain").notNull().unique(),
   seedUrls: text("seed_urls").array().notNull().default([]),
   totalUrls: integer("total_urls").notNull().default(0),
+  country: text("country"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
