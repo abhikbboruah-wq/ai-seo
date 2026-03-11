@@ -5,12 +5,13 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
+import ApiTester from "@/pages/ApiTester";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home}/>
-      {/* Fallback to 404 */}
+      <Route path="/test" component={ApiTester}/>
       <Route component={NotFound} />
     </Switch>
   );
