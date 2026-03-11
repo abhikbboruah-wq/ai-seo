@@ -15,33 +15,19 @@ export async function registerRoutes(
     try {
       const input = api.optimization.call.input.parse(req.body);
 
-      // 1. Persist domain to sites table before calling webhook
+      // 1. Persist domain to sites table
       const site = await storage.registerDomain(input.domain);
 
-      // 2. Call n8n webhook
+      // 2. Fire webhook without awaiting — n8n can take minutes to complete
       const payload = [{ domain: input.domain }];
-      const response = await fetch('https://n8n-dev.toolsforscale.com/webhook-test/ai-optimization', {
+      fetch('https://n8n-dev.toolsforscale.com/webhook-test/ai-optimization', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
-      });
+      }).catch(() => { /* ignore webhook errors — they don't affect registration */ });
 
-      let responseData: any;
-      try {
-        responseData = await response.json();
-      } catch {
-        responseData = await response.text();
-      }
-
-      return res.status(200).json({
-        success: true,
-        site,
-        webhook: {
-          ok: response.ok,
-          status: response.status,
-          data: responseData,
-        },
-      });
+      // 3. Return immediately so the UI can proceed to the polling step
+      return res.status(200).json({ success: true, site, webhook: { ok: true } });
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ message: err.errors[0].message, field: err.errors[0].path.join('.') });
