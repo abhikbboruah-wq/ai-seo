@@ -4,9 +4,13 @@ import { useParams } from "wouter";
 import { motion } from "framer-motion";
 import {
   Globe, ExternalLink, AlertCircle, Loader2, FileText,
-  Link2, Eye, MessageSquare, Search,
+  Link2, Eye, MessageSquare, Search, Sparkles,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import type { Site, PageWithPrompts, Prompt } from "@shared/schema";
 
 const TAB_CLASS =
@@ -33,6 +37,27 @@ export default function SiteDetail() {
   const { id } = useParams<{ id: string }>();
   const [urlSearch, setUrlSearch] = useState("");
   const [promptSearch, setPromptSearch] = useState("");
+  const { toast } = useToast();
+
+  const generateMutation = useMutation({
+    mutationFn: async (domain: string) => {
+      const res = await apiRequest("POST", "/api/optimize", { domain });
+      return res.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Prompt generation started",
+        description: "The workflow has been triggered. Prompts will appear here once processed.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to start generation",
+        description: "Could not trigger the prompt generation workflow.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const { data: site, isLoading, isError } = useQuery<Site>({
     queryKey: ["/api/sites", Number(id)],
@@ -188,7 +213,7 @@ export default function SiteDetail() {
 
         {/* Prompts tab */}
         <TabsContent value="prompts" className="flex-1 overflow-hidden mt-0 data-[state=active]:flex data-[state=active]:flex-col">
-          <div className="px-8 py-4 border-b border-border shrink-0">
+          <div className="px-8 py-4 border-b border-border shrink-0 flex items-center gap-3">
             <input
               type="text"
               placeholder="Search prompts…"
@@ -197,6 +222,19 @@ export default function SiteDetail() {
               data-testid="input-prompt-search"
               className="w-full max-w-sm h-9 px-3 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-zinc-300 dark:focus:ring-zinc-600"
             />
+            <Button
+              size="sm"
+              data-testid="button-auto-generate"
+              disabled={generateMutation.isPending}
+              onClick={() => site && generateMutation.mutate(site.domain)}
+              className="gap-2 shrink-0"
+            >
+              {generateMutation.isPending
+                ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                : <Sparkles className="w-3.5 h-3.5" />
+              }
+              Auto generate prompts
+            </Button>
           </div>
           <div className="flex-1 overflow-y-auto">
             {filteredPrompts.length === 0 ? (
