@@ -16,6 +16,7 @@ export interface IStorage {
   deletePrompt(id: number): Promise<void>;
   getSites(): Promise<Site[]>;
   getSite(id: number): Promise<Site | undefined>;
+  registerDomain(domain: string): Promise<Site>;
   saveSeedUrls(data: SaveSeedUrls): Promise<Site>;
   batchSaveSeedUrls(records: SaveSeedUrls[]): Promise<{ saved: number; domains: string[] }>;
   deleteSite(id: number): Promise<void>;
@@ -124,6 +125,23 @@ export class DatabaseStorage implements IStorage {
 
   async getSite(id: number): Promise<Site | undefined> {
     const [site] = await db.select().from(sites).where(eq(sites.id, id));
+    return site;
+  }
+
+  async registerDomain(domain: string): Promise<Site> {
+    const [site] = await db
+      .insert(sites)
+      .values({
+        domain,
+        seedUrls: [],
+        totalUrls: 0,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: sites.domain,
+        set: { updatedAt: new Date() },
+      })
+      .returning();
     return site;
   }
 

@@ -10,12 +10,16 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
 
-  // Trigger external AI optimization webhook
+  // Trigger external AI optimization webhook (also persists the domain first)
   app.post(api.optimization.call.path, async (req, res) => {
     try {
       const input = api.optimization.call.input.parse(req.body);
-      const payload = [{ domain: input.domain }];
 
+      // 1. Persist domain to sites table before calling webhook
+      const site = await storage.registerDomain(input.domain);
+
+      // 2. Call n8n webhook
+      const payload = [{ domain: input.domain }];
       const response = await fetch('https://n8n-dev.toolsforscale.com/webhook-test/ai-optimization', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -30,10 +34,10 @@ export async function registerRoutes(
       }
 
       if (!response.ok) {
-        return res.status(500).json({ success: false, error: `External API error: ${response.statusText}`, data: responseData });
+        return res.status(500).json({ success: false, error: `External API error: ${response.statusText}`, data: responseData, site });
       }
 
-      return res.status(200).json({ success: true, data: responseData });
+      return res.status(200).json({ success: true, data: responseData, site });
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ message: err.errors[0].message, field: err.errors[0].path.join('.') });
