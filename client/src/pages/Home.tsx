@@ -40,7 +40,12 @@ function loadPersistedState(): PersistedState | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as PersistedState;
+    const state = JSON.parse(raw) as PersistedState;
+    if (Date.now() - state.startTime > SESSION_EXPIRY_MS) {
+      localStorage.removeItem(STORAGE_KEY);
+      return null;
+    }
+    return state;
   } catch {
     return null;
   }
@@ -290,20 +295,19 @@ export default function Home() {
                 <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                   Workflow Progress
                 </p>
-                {!isRunning && (
-                  <button
-                    onClick={() => {
-                      clearPersistedState();
-                      setSubmitted(false);
-                      setSteps([]);
-                      setRegisteredDomain(null);
-                    }}
-                    className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
-                    data-testid="button-clear-workflow"
-                  >
-                    Clear
-                  </button>
-                )}
+                <button
+                  onClick={() => {
+                    stopPolling();
+                    clearPersistedState();
+                    setSubmitted(false);
+                    setSteps([]);
+                    setRegisteredDomain(null);
+                  }}
+                  className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+                  data-testid="button-clear-workflow"
+                >
+                  {isRunning ? "Cancel" : "Clear"}
+                </button>
               </div>
               <div className="bg-white dark:bg-zinc-950 rounded-2xl border border-zinc-200/60 dark:border-zinc-800/60 shadow-sm divide-y divide-zinc-100 dark:divide-zinc-800/50">
                 {steps.map((step, i) => (
