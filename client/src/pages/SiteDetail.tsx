@@ -1,4 +1,4 @@
-import { useState, Fragment } from "react";
+import { useState, Fragment, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "wouter";
 import { motion } from "framer-motion";
@@ -53,6 +53,57 @@ const COUNTRIES = [
   { code: "KR", name: "South Korea" },
 ];
 
+function CountryPicker({ value, onChange }: { value: string; onChange: (code: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const selected = COUNTRIES.find(c => c.code === value);
+
+  useEffect(() => {
+    function handle(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", handle);
+    return () => document.removeEventListener("mousedown", handle);
+  }, []);
+
+  return (
+    <div ref={ref} className="relative" data-testid="select-country">
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center gap-3 h-10 px-3 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-background text-foreground hover:bg-zinc-50 dark:hover:bg-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-300 dark:focus:ring-zinc-600 transition-colors"
+      >
+        {selected ? (
+          <>
+            <span className="text-xl leading-none">{flagEmoji(selected.code)}</span>
+            <span className="flex-1 text-left">{selected.name}</span>
+          </>
+        ) : (
+          <span className="flex-1 text-left text-muted-foreground">— Select a country —</span>
+        )}
+        <ChevronRight className={`w-4 h-4 text-muted-foreground transition-transform ${open ? "rotate-90" : "rotate-0"}`} />
+      </button>
+
+      {open && (
+        <div className="absolute z-50 mt-1 w-full max-h-64 overflow-y-auto rounded-lg border border-zinc-200 dark:border-zinc-700 bg-background shadow-lg">
+          {COUNTRIES.map(c => (
+            <button
+              key={c.code}
+              type="button"
+              onClick={() => { onChange(c.code); setOpen(false); }}
+              className={`w-full flex items-center gap-3 px-3 py-2 text-sm text-left hover:bg-zinc-50 dark:hover:bg-zinc-900 transition-colors ${value === c.code ? "bg-zinc-100 dark:bg-zinc-800 font-medium" : ""}`}
+            >
+              <span className="text-xl leading-none">{flagEmoji(c.code)}</span>
+              <span>{c.name}</span>
+              {value === c.code && <Check className="w-3.5 h-3.5 ml-auto text-foreground" />}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SettingsPanel({ site }: { site: Site }) {
   const { toast } = useToast();
   const [country, setCountry] = useState(site.country ?? "");
@@ -77,27 +128,13 @@ function SettingsPanel({ site }: { site: Site }) {
 
       <div className="rounded-xl border border-border bg-card p-6 space-y-5">
         <div>
-          <label className="block text-sm font-medium text-foreground mb-1.5" htmlFor="country-select">
+          <label className="block text-sm font-medium text-foreground mb-1.5">
             Target Country
           </label>
           <p className="text-xs text-muted-foreground mb-3">
             The country context used when running prompts and measuring AI visibility.
           </p>
-          <select
-            id="country-select"
-            data-testid="select-country"
-            value={country}
-            onChange={e => setCountry(e.target.value)}
-            className="w-full h-9 px-3 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-zinc-300 dark:focus:ring-zinc-600"
-          >
-            <option value="">— Select a country —</option>
-            {COUNTRIES.map(c => (
-              <option key={c.code} value={c.code}>{flagEmoji(c.code)} {c.name}</option>
-            ))}
-          </select>
-          {country && (
-            <p className="mt-2 text-2xl" aria-hidden="true">{flagEmoji(country)}</p>
-          )}
+          <CountryPicker value={country} onChange={setCountry} />
         </div>
 
         <div className="flex justify-end pt-2 border-t border-border">
