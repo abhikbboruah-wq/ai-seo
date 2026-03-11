@@ -134,10 +134,15 @@ export async function registerRoutes(
     res.json(site);
   });
 
-  // POST save seed URLs for a single domain
-  // Body: { "seed_urls": ["https://..."] }
+  // POST save seed URLs — accepts either a single object or an array
+  // Body: { "seed_urls": ["https://..."] }  OR  [{ "seed_urls": [...] }, ...]
   app.post('/api/sites', async (req, res) => {
     try {
+      if (Array.isArray(req.body)) {
+        const input = batchSaveSeedUrlsSchema.parse(req.body);
+        const result = await storage.batchSaveSeedUrls(input);
+        return res.status(200).json({ success: true, ...result });
+      }
       const input = saveSeedUrlsSchema.parse(req.body);
       const site = await storage.saveSeedUrls(input);
       res.status(200).json({ success: true, site });
