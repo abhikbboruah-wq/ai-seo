@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, Fragment } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "wouter";
 import { motion } from "framer-motion";
@@ -37,6 +37,15 @@ export default function SiteDetail() {
   const { id } = useParams<{ id: string }>();
   const [urlSearch, setUrlSearch] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [expandedTopics, setExpandedTopics] = useState<Set<string>>(new Set());
+
+  function toggleTopic(topic: string) {
+    setExpandedTopics(prev => {
+      const next = new Set(prev);
+      next.has(topic) ? next.delete(topic) : next.add(topic);
+      return next;
+    });
+  }
   const { toast } = useToast();
 
   const { data: site, isLoading, isError } = useQuery<Site>({
@@ -266,27 +275,52 @@ export default function SiteDetail() {
                   </tr>
                 </thead>
                 <tbody>
-                  {topicEntries.map(([topic, prompts], i) => (
-                    <tr
-                      key={topic}
-                      className="border-b border-zinc-100 dark:border-zinc-800/60 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors"
-                      data-testid={`topic-row-${i}`}
-                    >
-                      <td className="pl-4 py-3">
-                        <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />
-                      </td>
-                      <td className="pl-2 pr-4 py-3">
-                        <p className="text-sm font-medium text-foreground">{topic}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{prompts.length} prompts</p>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
-                      <td className="px-4 py-3 text-sm text-muted-foreground">0%</td>
-                      <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
-                      <td className="px-4 py-3 text-sm text-muted-foreground">0%</td>
-                      <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
-                      <td className="px-4 py-3 text-sm font-semibold text-foreground text-right">{prompts.length}</td>
-                    </tr>
-                  ))}
+                  {topicEntries.map(([topic, prompts], i) => {
+                    const isExpanded = expandedTopics.has(topic);
+                    return (
+                      <Fragment key={topic}>
+                        <tr
+                          className="border-b border-zinc-100 dark:border-zinc-800/60 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors cursor-pointer select-none"
+                          onClick={() => toggleTopic(topic)}
+                          data-testid={`topic-row-${i}`}
+                        >
+                          <td className="pl-4 py-3">
+                            <ChevronRight className={`w-3.5 h-3.5 text-muted-foreground transition-transform duration-150 ${isExpanded ? "rotate-90" : ""}`} />
+                          </td>
+                          <td className="pl-2 pr-4 py-3">
+                            <p className="text-sm font-medium text-foreground">{topic}</p>
+                            <p className="text-xs text-muted-foreground mt-0.5">{prompts.length} prompts</p>
+                          </td>
+                          <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
+                          <td className="px-4 py-3 text-sm text-muted-foreground">0%</td>
+                          <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
+                          <td className="px-4 py-3 text-sm text-muted-foreground">0%</td>
+                          <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
+                          <td className="px-4 py-3 text-sm font-semibold text-foreground text-right">{prompts.length}</td>
+                        </tr>
+                        {isExpanded && prompts.map((prompt, j) => (
+                          <tr
+                            key={prompt.id}
+                            className="border-b border-zinc-100 dark:border-zinc-800/40 bg-zinc-50/50 dark:bg-zinc-900/30"
+                            data-testid={`prompt-row-${i}-${j}`}
+                          >
+                            <td className="pl-4 py-2.5"></td>
+                            <td colSpan={7} className="pl-4 pr-8 py-2.5">
+                              <p className="text-sm text-foreground">{prompt.prompt}</p>
+                              <div className="flex items-center gap-3 mt-1">
+                                {prompt.intent && (
+                                  <span className="text-xs text-muted-foreground capitalize">{prompt.intent}</span>
+                                )}
+                                {prompt.journeyStage && (
+                                  <span className="text-xs text-muted-foreground capitalize">{prompt.journeyStage}</span>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </Fragment>
+                    );
+                  })}
                 </tbody>
               </table>
             )}
