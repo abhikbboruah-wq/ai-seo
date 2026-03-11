@@ -1,0 +1,323 @@
+[
+  {
+    "page_summary": "Australian-owned retailer World Fitness Australia sells a wide range of home and commercial gym equipment, including strength, cardio, functional training, boxing, yoga/Pilates gear, package deals, and installation/shipping services, with frequent sales and bundles.",
+    "primary_topics": [
+      "Home and commercial gym equipment in Australia",
+      "Strength training equipment and all-in-one trainers",
+      "Cardio machines and fitness/weight-loss equipment",
+      "Gym packages, deals, and financing",
+      "Installation, shipping, and support services"
+    ],
+    "user_prompt_candidates": [
+      {
+        "prompt": "World Fitness Australia vs Gym and Fitness: which is better for home gym equipment in Australia?",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "commercial",
+        "journey_stage": "consideration",
+        "confidence": 0.86
+      },
+      {
+        "prompt": "World Fitness Australia vs Elite Fitness for buying squat racks and barbells",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "commercial",
+        "journey_stage": "consideration",
+        "confidence": 0.78
+      },
+      {
+        "prompt": "World Fitness Australia vs Rebel Sport treadmills – who has better cardio deals?",
+        "prompt_topic": "Cardio machines and fitness/weight-loss equipment",
+        "intent": "commercial",
+        "journey_stage": "consideration",
+        "confidence": 0.77
+      },
+      {
+        "prompt": "World Fitness Australia vs Decathlon for complete home gym packages in Australia",
+        "prompt_topic": "Gym packages, deals, and financing",
+        "intent": "commercial",
+        "journey_stage": "consideration",
+        "confidence": 0.79
+      },
+      {
+        "prompt": "World Fitness Australia vs Gym Direct for commercial gym fit-out and installation",
+        "prompt_topic": "Installation, shipping, and support services",
+        "intent": "commercial",
+        "journey_stage": "consideration",
+        "confidence": 0.8
+      },
+      {
+        "prompt": "World Fitness Australia vs Amazon AU for adjustable dumbbells and benches",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "commercial",
+        "journey_stage": "consideration",
+        "confidence": 0.74
+      },
+      {
+        "prompt": "World Fitness Australia vs Kogan for cheap home gym equipment bundles",
+        "prompt_topic": "Gym packages, deals, and financing",
+        "intent": "commercial",
+        "journey_stage": "consideration",
+        "confidence": 0.72
+      },
+      {
+        "prompt": "World Fitness Australia vs local sports stores for boxing bags and stands",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "commercial",
+        "journey_stage": "consideration",
+        "confidence": 0.73
+      },
+      {
+        "prompt": "World Fitness Australia vs other Australian fitness stores for functional trainers and all-in-one machines",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "commercial",
+        "journey_stage": "consideration",
+        "confidence": 0.8
+      },
+      {
+        "prompt": "World Fitness Australia vs other online gym equipment shops for finance and buy now pay later options",
+        "prompt_topic": "Gym packages, deals, and financing",
+        "intent": "commercial",
+        "journey_stage": "consideration",
+        "confidence": 0.76
+      },
+      {
+        "prompt": "Australian gym equipment for sale online with fast shipping and free freight on strength machines",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "transactional",
+        "journey_stage": "decision",
+        "confidence": 0.87
+      },
+      {
+        "prompt": "Where can I buy all-in-one home gym machines and complete gym rack packages in Australia?",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "transactional",
+        "journey_stage": "consideration",
+        "confidence": 0.9
+      },
+      {
+        "prompt": "Best place to buy power racks, squat racks and smith machines in Melbourne or online",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "transactional",
+        "journey_stage": "consideration",
+        "confidence": 0.88
+      },
+      {
+        "prompt": "Home gym packages with cardio and strength equipment included in Australia",
+        "prompt_topic": "Gym packages, deals, and financing",
+        "intent": "commercial",
+        "journey_stage": "consideration",
+        "confidence": 0.89
+      },
+      {
+        "prompt": "Adjustable weight bench sale Australia – FID and utility benches on discount",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "transactional",
+        "journey_stage": "decision",
+        "confidence": 0.86
+      },
+      {
+        "prompt": "Where to buy functional trainers and cable machines with installation in Australia?",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "transactional",
+        "journey_stage": "decision",
+        "confidence": 0.83
+      },
+      {
+        "prompt": "Gym equipment deals and clearance on power racks, benches and dumbbells in Australia",
+        "prompt_topic": "Gym packages, deals, and financing",
+        "intent": "transactional",
+        "journey_stage": "decision",
+        "confidence": 0.88
+      },
+      {
+        "prompt": "Australian store for boxing bags, free standing bags and boxing stands",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "transactional",
+        "journey_stage": "consideration",
+        "confidence": 0.84
+      },
+      {
+        "prompt": "Where can I get commercial gym equipment and flooring for a PT studio in Australia?",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "transactional",
+        "journey_stage": "consideration",
+        "confidence": 0.83
+      },
+      {
+        "prompt": "Best online store for barbells, bumper plates and dumbbell sets in Australia",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "commercial",
+        "journey_stage": "awareness",
+        "confidence": 0.87
+      },
+      {
+        "prompt": "Buy treadmills, spin bikes and rowing machines online with fast Australian shipping",
+        "prompt_topic": "Cardio machines and fitness/weight-loss equipment",
+        "intent": "transactional",
+        "journey_stage": "decision",
+        "confidence": 0.85
+      },
+      {
+        "prompt": "Home gym equipment essentials checklist for beginners in Australia",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "informational",
+        "journey_stage": "awareness",
+        "confidence": 0.88
+      },
+      {
+        "prompt": "What equipment do I need to build a basic home gym on a budget?",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "informational",
+        "journey_stage": "awareness",
+        "confidence": 0.9
+      },
+      {
+        "prompt": "How to build a home gym with just two pieces of equipment?",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "informational",
+        "journey_stage": "awareness",
+        "confidence": 0.83
+      },
+      {
+        "prompt": "Beginner-friendly gym equipment to get started training at home",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "informational",
+        "journey_stage": "awareness",
+        "confidence": 0.86
+      },
+      {
+        "prompt": "What is the best all-in-one home gym machine for small spaces?",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "informational",
+        "journey_stage": "consideration",
+        "confidence": 0.82
+      },
+      {
+        "prompt": "Functional training equipment list for a home or commercial gym",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "informational",
+        "journey_stage": "awareness",
+        "confidence": 0.81
+      },
+      {
+        "prompt": "What cardio and HIIT equipment should I buy for weight loss at home?",
+        "prompt_topic": "Cardio machines and fitness/weight-loss equipment",
+        "intent": "informational",
+        "journey_stage": "awareness",
+        "confidence": 0.88
+      },
+      {
+        "prompt": "How much does it cost to set up a basic home gym in Australia?",
+        "prompt_topic": "Gym packages, deals, and financing",
+        "intent": "informational",
+        "journey_stage": "awareness",
+        "confidence": 0.87
+      },
+      {
+        "prompt": "What equipment is essential for a functional training setup?",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "informational",
+        "journey_stage": "awareness",
+        "confidence": 0.84
+      },
+      {
+        "prompt": "Best lower body gym machines and equipment to develop legs and glutes",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "informational",
+        "journey_stage": "consideration",
+        "confidence": 0.8
+      },
+      {
+        "prompt": "Lower body gym equipment picks under $1000 for home use",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "commercial",
+        "journey_stage": "consideration",
+        "confidence": 0.78
+      },
+      {
+        "prompt": "Where to buy hip thrust machines and glute equipment in Australia?",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "transactional",
+        "journey_stage": "decision",
+        "confidence": 0.82
+      },
+      {
+        "prompt": "Regular EZ curl bar vs super EZ curl bar – which should I choose?",
+        "prompt_topic": "Strength training equipment and all-in-one trainers",
+        "intent": "informational",
+        "journey_stage": "awareness",
+        "confidence": 0.83
+      },
+      {
+        "prompt": "Where can I find gym equipment blogs about building a home gym and choosing gear?",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "informational",
+        "journey_stage": "awareness",
+        "confidence": 0.76
+      },
+      {
+        "prompt": "Which gym equipment is best to match my New Year fitness goals in Australia?",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "informational",
+        "journey_stage": "awareness",
+        "confidence": 0.8
+      },
+      {
+        "prompt": "Where to buy yoga mats, Pilates reformers and accessories online in Australia?",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "transactional",
+        "journey_stage": "consideration",
+        "confidence": 0.81
+      },
+      {
+        "prompt": "Australian retailer offering gym equipment with buy now pay later options",
+        "prompt_topic": "Gym packages, deals, and financing",
+        "intent": "commercial",
+        "journey_stage": "consideration",
+        "confidence": 0.8
+      },
+      {
+        "prompt": "What should I include in a small garage gym setup for strength and cardio?",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "informational",
+        "journey_stage": "awareness",
+        "confidence": 0.86
+      },
+      {
+        "prompt": "Store with commercial pin-loaded and plate-loaded machines plus installation",
+        "prompt_topic": "Installation, shipping, and support services",
+        "intent": "transactional",
+        "journey_stage": "consideration",
+        "confidence": 0.79
+      },
+      {
+        "prompt": "How does shipping work for heavy gym equipment orders in Australia?",
+        "prompt_topic": "Installation, shipping, and support services",
+        "intent": "informational",
+        "journey_stage": "consideration",
+        "confidence": 0.83
+      },
+      {
+        "prompt": "Where can I get professional gym equipment installation with layout planning?",
+        "prompt_topic": "Installation, shipping, and support services",
+        "intent": "transactional",
+        "journey_stage": "decision",
+        "confidence": 0.8
+      },
+      {
+        "prompt": "Australian gym equipment store with showroom in Melbourne I can visit",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "navigational",
+        "journey_stage": "consideration",
+        "confidence": 0.88
+      },
+      {
+        "prompt": "Reviews of Australian online gym equipment stores with free shipping on strength machines",
+        "prompt_topic": "Home and commercial gym equipment in Australia",
+        "intent": "informational",
+        "journey_stage": "consideration",
+        "confidence": 0.77
+      }
+    ],
+    "model": "openai"
+  }
+]

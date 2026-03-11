@@ -149,6 +149,7 @@ export async function registerRoutes(
 
       (async () => {
         let sent = 0;
+        let saved = 0;
         for (const url of urls) {
           if (controller.signal.aborted) {
             console.log(`[generate-prompts] cancelled after ${sent}/${urls.length} for ${site.domain}`);
@@ -163,6 +164,31 @@ export async function registerRoutes(
             });
             sent++;
             console.log(`[generate-prompts] ${r.status} (${sent}/${urls.length}) — ${url}`);
+
+            if (r.ok) {
+              const data = await r.json();
+              // n8n returns an array of result objects
+              const results: any[] = Array.isArray(data) ? data : [data];
+              for (const result of results) {
+                const candidates: any[] = Array.isArray(result.user_prompt_candidates) ? result.user_prompt_candidates : [];
+                const records = candidates.map((c: any) => ({
+                  page_url: url,
+                  page_summary: result.page_summary ?? undefined,
+                  primary_topics: Array.isArray(result.primary_topics) ? result.primary_topics : undefined,
+                  prompt_id: `${url}::${c.prompt}`,
+                  prompt: c.prompt,
+                  topic_string: c.prompt_topic ?? undefined,
+                  intent: c.intent ?? undefined,
+                  journey_stage: c.journey_stage ?? undefined,
+                  confidence: typeof c.confidence === 'number' ? c.confidence : undefined,
+                }));
+                if (records.length > 0) {
+                  const { inserted, updated } = await storage.batchUpsert(records);
+                  saved += inserted + updated;
+                  console.log(`[generate-prompts] saved ${inserted + updated} prompts for ${url}`);
+                }
+              }
+            }
           } catch (err: any) {
             if (err.name === 'AbortError') {
               console.log(`[generate-prompts] cancelled after ${sent}/${urls.length} for ${site.domain}`);
@@ -172,7 +198,7 @@ export async function registerRoutes(
           }
         }
         activeGenerations.delete(id);
-        console.log(`[generate-prompts] done — ${sent}/${urls.length} URLs for ${site.domain}`);
+        console.log(`[generate-prompts] done — ${sent}/${urls.length} URLs, ${saved} prompts saved for ${site.domain}`);
       })();
 
     } catch (err) {
