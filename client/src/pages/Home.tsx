@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 import {
   Activity, Globe, Server, CheckCircle2, AlertCircle, Link2, Loader2,
 } from "lucide-react";
@@ -83,6 +84,11 @@ export default function Home() {
   const [registeredDomain, setRegisteredDomain] = useState<string | null>(() => persisted?.domain ?? null);
   const [steps, setSteps] = useState<Step[]>(() => persisted?.steps ?? []);
 
+  const { data: sites = [], refetch: refetchSites } = useQuery<Site[]>({
+    queryKey: ["/api/sites"],
+    refetchInterval: 5000,
+  });
+
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const pollStartRef = useRef<number>(persisted?.startTime ?? 0);
 
@@ -133,11 +139,12 @@ export default function Home() {
           detail: `${site.totalUrls.toLocaleString()} URLs discovered`,
         });
         clearPersistedState();
+        refetchSites();
       }
     } catch {
       // network hiccup — keep polling
     }
-  }, [setStep]);
+  }, [setStep, refetchSites]);
 
   function startPolling(domain: string) {
     stopPolling();
@@ -279,6 +286,45 @@ export default function Home() {
             </form>
           </Form>
         </motion.div>
+
+        {/* Registered Sites */}
+        {sites.filter(s => s.totalUrls > 0).length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className="mt-10"
+          >
+            <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-3">
+              Registered Sites
+            </p>
+            <div className="flex flex-col gap-2">
+              {sites.filter(s => s.totalUrls > 0).map(site => (
+                <div
+                  key={site.id}
+                  data-testid={`site-card-${site.id}`}
+                  className="flex items-center gap-4 bg-white dark:bg-zinc-950 px-5 py-4 rounded-2xl border border-zinc-200/60 dark:border-zinc-800/60 shadow-sm"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0 overflow-hidden">
+                    <img
+                      src={`https://www.google.com/s2/favicons?domain=${site.domain}&sz=32`}
+                      alt={site.domain}
+                      className="w-5 h-5"
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).style.display = "none";
+                        (e.currentTarget.parentElement as HTMLElement).innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-zinc-400"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`;
+                      }}
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-semibold text-foreground truncate" data-testid={`site-domain-${site.id}`}>{site.domain}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5" data-testid={`site-urls-${site.id}`}>{site.totalUrls.toLocaleString()} URLs</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
 
         {/* Workflow steps */}
         <AnimatePresence>
