@@ -158,20 +158,28 @@ export default function SiteDetail() {
               {site.totalUrls.toLocaleString()} URLs discovered
             </p>
           </div>
-          <div className="flex items-center gap-6 shrink-0">
-            <div className="text-right">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Seed URLs</p>
-              <p className="text-xl font-semibold text-foreground">{site.seedUrls.length.toLocaleString()}</p>
-            </div>
-            <div className="text-right">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Pages</p>
-              <p className="text-xl font-semibold text-foreground">{sitePages.length.toLocaleString()}</p>
-            </div>
-            <div className="text-right">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Prompts</p>
-              <p className="text-xl font-semibold text-foreground">{allPrompts.length.toLocaleString()}</p>
-            </div>
-          </div>
+          {(() => {
+            const total = site.seedUrls.length || site.totalUrls || 0;
+            const covered = sitePages.filter(p => p.prompts.length > 0).length;
+            const pct = total > 0 ? Math.round((covered / total) * 100) : 0;
+            return (
+              <div className="shrink-0 min-w-[220px]">
+                <div className="flex items-center justify-between mb-1.5">
+                  <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Content Coverage</p>
+                  <p className="text-xs text-muted-foreground font-mono">{pct}%</p>
+                </div>
+                <div className="h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden mb-1.5">
+                  <div
+                    className="h-full rounded-full bg-zinc-900 dark:bg-zinc-100 transition-all duration-500"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  <span className="text-foreground font-semibold">{covered.toLocaleString()}</span> of {total.toLocaleString()} pages analysed
+                </p>
+              </div>
+            );
+          })()}
         </div>
       </motion.div>
 
