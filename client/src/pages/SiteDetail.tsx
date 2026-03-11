@@ -24,6 +24,12 @@ const AI_MODELS = [
 
 type ModelId = typeof AI_MODELS[number]["id"];
 
+function flagEmoji(code: string) {
+  return code.toUpperCase().replace(/./g, c =>
+    String.fromCodePoint(c.charCodeAt(0) + 127397)
+  );
+}
+
 const COUNTRIES = [
   { code: "AU", name: "Australia" },
   { code: "US", name: "United States" },
@@ -86,9 +92,12 @@ function SettingsPanel({ site }: { site: Site }) {
           >
             <option value="">— Select a country —</option>
             {COUNTRIES.map(c => (
-              <option key={c.code} value={c.code}>{c.name}</option>
+              <option key={c.code} value={c.code}>{flagEmoji(c.code)} {c.name}</option>
             ))}
           </select>
+          {country && (
+            <p className="mt-2 text-2xl" aria-hidden="true">{flagEmoji(country)}</p>
+          )}
         </div>
 
         <div className="flex justify-end pt-2 border-t border-border">
