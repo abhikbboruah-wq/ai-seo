@@ -4,14 +4,25 @@ import { useParams } from "wouter";
 import { motion } from "framer-motion";
 import {
   Globe, ExternalLink, AlertCircle, Loader2, FileText,
-  Link2, Eye, MessageSquare, Search, Sparkles, ChevronRight, Play,
+  Link2, Eye, MessageSquare, Search, Sparkles, ChevronRight, Play, Check,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import type { Site, PageWithPrompts, Prompt } from "@shared/schema";
+import { SiAnthropic, SiGooglegemini, SiOpenai, SiPerplexity } from "react-icons/si";
+
+const AI_MODELS = [
+  { id: "claude",    label: "Claude",    Icon: SiAnthropic,    color: "#D97757" },
+  { id: "gemini",    label: "Gemini",    Icon: SiGooglegemini, color: "#4285F4" },
+  { id: "chatgpt",   label: "ChatGPT",   Icon: SiOpenai,       color: "#10A37F" },
+  { id: "perplexity",label: "Perplexity",Icon: SiPerplexity,   color: "#20808D" },
+] as const;
+
+type ModelId = typeof AI_MODELS[number]["id"];
 
 const TAB_CLASS =
   "rounded-none border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none px-4 py-3 text-sm font-medium text-muted-foreground data-[state=active]:text-foreground gap-2";
@@ -40,6 +51,29 @@ export default function SiteDetail() {
   const [expandedTopics, setExpandedTopics] = useState<Set<string>>(new Set());
   const [runningPrompts, setRunningPrompts] = useState<Set<string>>(new Set());
   const [runningTopics, setRunningTopics] = useState<Set<string>>(new Set());
+  const [modelPickerPrompt, setModelPickerPrompt] = useState<{ prompt: Prompt; topic: string } | null>(null);
+  const [selectedModels, setSelectedModels] = useState<Set<ModelId>>(new Set());
+
+  function openModelPicker(prompt: Prompt, topic: string) {
+    setModelPickerPrompt({ prompt, topic });
+    setSelectedModels(new Set());
+  }
+
+  function toggleModel(id: ModelId) {
+    setSelectedModels(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  }
+
+  function toggleAllModels() {
+    if (selectedModels.size === AI_MODELS.length) {
+      setSelectedModels(new Set());
+    } else {
+      setSelectedModels(new Set(AI_MODELS.map(m => m.id)));
+    }
+  }
 
   function toggleTopic(topic: string) {
     setExpandedTopics(prev => {
@@ -363,7 +397,7 @@ export default function SiteDetail() {
                             >
                               <td className="pl-4 py-3">
                                 <button
-                                  onClick={() => runPrompt(prompt, topic)}
+                                  onClick={() => openModelPicker(prompt, topic)}
                                   disabled={isRunning}
                                   data-testid={`button-run-prompt-${i}-${j}`}
                                   className="flex items-center justify-center w-5 h-5 rounded-full text-muted-foreground hover:text-foreground hover:bg-zinc-200 dark:hover:bg-zinc-700 disabled:opacity-40 transition-colors"
@@ -528,6 +562,91 @@ export default function SiteDetail() {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Model Picker Modal */}
+      <Dialog open={!!modelPickerPrompt} onOpenChange={open => { if (!open) setModelPickerPrompt(null); }}>
+        <DialogContent className="max-w-md" data-testid="model-picker-modal">
+          <DialogHeader>
+            <DialogTitle className="text-base font-semibold">Run Prompt</DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground line-clamp-2 mt-1">
+              {modelPickerPrompt?.prompt.prompt}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="mt-2">
+            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">Select AI models</p>
+
+            <div className="grid grid-cols-2 gap-2">
+              {AI_MODELS.map(({ id, label, Icon, color }) => {
+                const selected = selectedModels.has(id);
+                return (
+                  <button
+                    key={id}
+                    onClick={() => toggleModel(id)}
+                    data-testid={`model-option-${id}`}
+                    className={`relative flex items-center gap-3 px-4 py-3 rounded-xl border-2 transition-all text-left ${
+                      selected
+                        ? "border-zinc-900 dark:border-zinc-100 bg-zinc-50 dark:bg-zinc-900"
+                        : "border-zinc-100 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-600 bg-white dark:bg-zinc-950"
+                    }`}
+                  >
+                    <Icon style={{ color }} className="w-5 h-5 shrink-0" />
+                    <span className="text-sm font-medium text-foreground">{label}</span>
+                    {selected && (
+                      <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-zinc-900 dark:bg-zinc-100 flex items-center justify-center">
+                        <Check className="w-2.5 h-2.5 text-white dark:text-zinc-900" />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              onClick={toggleAllModels}
+              data-testid="model-select-all"
+              className="mt-3 w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border-2 border-dashed border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors text-sm text-muted-foreground hover:text-foreground"
+            >
+              {selectedModels.size === AI_MODELS.length ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  Deselect all
+                </>
+              ) : (
+                <>
+                  <Play className="w-3.5 h-3.5" />
+                  Select all
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 mt-2 pt-4 border-t border-border">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setModelPickerPrompt(null)}
+              data-testid="model-picker-cancel"
+            >
+              Cancel
+            </Button>
+            <Button
+              size="sm"
+              disabled={selectedModels.size === 0}
+              data-testid="model-picker-run"
+              onClick={() => {
+                if (!modelPickerPrompt) return;
+                runPrompt(modelPickerPrompt.prompt, modelPickerPrompt.topic);
+                setModelPickerPrompt(null);
+              }}
+              className="gap-2"
+            >
+              <Play className="w-3.5 h-3.5" />
+              Run {selectedModels.size > 0 ? `on ${selectedModels.size} model${selectedModels.size > 1 ? "s" : ""}` : ""}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
     </div>
   );
