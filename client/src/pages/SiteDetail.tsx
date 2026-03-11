@@ -37,27 +37,8 @@ export default function SiteDetail() {
   const { id } = useParams<{ id: string }>();
   const [urlSearch, setUrlSearch] = useState("");
   const [promptSearch, setPromptSearch] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
   const { toast } = useToast();
-
-  const generateMutation = useMutation({
-    mutationFn: async (siteId: number) => {
-      const res = await apiRequest("POST", `/api/sites/${siteId}/generate-prompts`);
-      return res.json();
-    },
-    onSuccess: (data) => {
-      toast({
-        title: "Prompt generation started",
-        description: `Sending ${data.total} URLs to the workflow. Prompts will appear here once processed.`,
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Failed to start generation",
-        description: "Could not trigger the prompt generation workflow.",
-        variant: "destructive",
-      });
-    },
-  });
 
   const { data: site, isLoading, isError } = useQuery<Site>({
     queryKey: ["/api/sites", Number(id)],
@@ -70,6 +51,28 @@ export default function SiteDetail() {
 
   const { data: allPages = [] } = useQuery<PageWithPrompts[]>({
     queryKey: ["/api/pages"],
+    refetchInterval: isGenerating ? 3000 : false,
+  });
+
+  const generateMutation = useMutation({
+    mutationFn: async (siteId: number) => {
+      const res = await apiRequest("POST", `/api/sites/${siteId}/generate-prompts`);
+      return res.json();
+    },
+    onSuccess: (data) => {
+      setIsGenerating(true);
+      toast({
+        title: "Prompt generation started",
+        description: `${data.total} URLs sent to the workflow. Processing now…`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to start generation",
+        description: "Could not trigger the prompt generation workflow.",
+        variant: "destructive",
+      });
+    },
   });
 
   const sitePages = site
@@ -222,19 +225,39 @@ export default function SiteDetail() {
               data-testid="input-prompt-search"
               className="w-full max-w-sm h-9 px-3 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-zinc-300 dark:focus:ring-zinc-600"
             />
-            <Button
-              size="sm"
-              data-testid="button-auto-generate"
-              disabled={generateMutation.isPending}
-              onClick={() => site && generateMutation.mutate(site.id)}
-              className="gap-2 shrink-0"
-            >
-              {generateMutation.isPending
-                ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                : <Sparkles className="w-3.5 h-3.5" />
-              }
-              Auto generate prompts
-            </Button>
+            <div className="flex items-center gap-3 ml-auto shrink-0">
+              {isGenerating && (
+                <div className="flex items-center gap-2" data-testid="generation-progress">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">
+                    <span className="font-semibold text-foreground">{sitePages.length}</span>
+                    {" / "}
+                    <span>{site?.seedUrls.length ?? 0}</span>
+                    {" URLs processed"}
+                  </span>
+                  <button
+                    onClick={() => setIsGenerating(false)}
+                    className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors ml-1"
+                    data-testid="button-stop-tracking"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
+              <Button
+                size="sm"
+                data-testid="button-auto-generate"
+                disabled={generateMutation.isPending || isGenerating}
+                onClick={() => site && generateMutation.mutate(site.id)}
+                className="gap-2"
+              >
+                {generateMutation.isPending
+                  ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  : <Sparkles className="w-3.5 h-3.5" />
+                }
+                Auto generate prompts
+              </Button>
+            </div>
           </div>
           <div className="flex-1 overflow-y-auto">
             {filteredPrompts.length === 0 ? (

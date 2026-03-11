@@ -132,24 +132,16 @@ export async function registerRoutes(
       return res.status(400).json({ message: 'No seed URLs found for this site' });
     }
 
-    // Respond immediately — fire webhook calls in background
-    res.status(202).json({ success: true, total: urls.length, domain: site.domain });
-
     const WEBHOOK = 'https://n8n-dev.toolsforscale.com/webhook-test/auto-generate-prompts';
-    const CONCURRENCY = 5;
 
-    for (let i = 0; i < urls.length; i += CONCURRENCY) {
-      const batch = urls.slice(i, i + CONCURRENCY);
-      await Promise.allSettled(
-        batch.map(url =>
-          fetch(WEBHOOK, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url, domain: site.domain }),
-          }).catch(() => { /* ignore individual failures */ })
-        )
-      );
-    }
+    // Fire single request with all seed_urls — n8n splits them internally
+    fetch(WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ seed_urls: urls, domain: site.domain }),
+    }).catch(() => { /* ignore webhook errors */ });
+
+    res.status(202).json({ success: true, total: urls.length, domain: site.domain });
   });
 
   // POST save seed URLs — accepts either a single object or an array
