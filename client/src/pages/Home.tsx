@@ -52,10 +52,10 @@ export default function Home() {
             <span>Site Registration</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-medium tracking-tight text-foreground">
-            Register Site
+            Register Sites
           </h1>
           <p className="text-lg text-muted-foreground max-w-xl leading-relaxed">
-            Trigger the external optimization workflow for a specific domain. The payload will be automatically formatted and sent to the configured webhook.
+            Register a domain to start tracking AI visibility, prompts, and citation data for that site.
           </p>
         </motion.div>
 
@@ -72,7 +72,7 @@ export default function Home() {
                   name="domain"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-zinc-600 dark:text-zinc-400 font-medium">Target Domain</FormLabel>
+                      <FormLabel className="text-zinc-600 dark:text-zinc-400 font-medium">Domain</FormLabel>
                       <div className="flex flex-col sm:flex-row gap-4 mt-2">
                         <FormControl>
                           <div className="relative flex-1">
@@ -100,7 +100,7 @@ export default function Home() {
                           ) : (
                             <Server className="w-5 h-5 mr-2 opacity-70" />
                           )}
-                          Execute Run
+                          Register
                         </Button>
                       </div>
                       <FormMessage className="text-sm mt-2" />
