@@ -114,25 +114,6 @@ export default function SiteDetail() {
     (p.normalizedPrompt ?? "").toLowerCase().includes(promptSearch.toLowerCase())
   );
 
-  // Visibility aggregations
-  const byIntent = allPrompts.reduce<Record<string, number>>((acc, p) => {
-    const key = p.intent ?? "Unknown";
-    acc[key] = (acc[key] ?? 0) + 1;
-    return acc;
-  }, {});
-
-  const byStage = allPrompts.reduce<Record<string, number>>((acc, p) => {
-    const key = p.journeyStage ?? "Unknown";
-    acc[key] = (acc[key] ?? 0) + 1;
-    return acc;
-  }, {});
-
-  const byModel = allPrompts.reduce<Record<string, number>>((acc, p) => {
-    const key = p.model ?? "Unknown";
-    acc[key] = (acc[key] ?? 0) + 1;
-    return acc;
-  }, {});
-
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
@@ -227,15 +208,7 @@ export default function SiteDetail() {
 
         {/* Visibility tab */}
         <TabsContent value="visibility" className="flex-1 overflow-y-auto mt-0 p-8">
-          {allPrompts.length === 0 ? (
-            <EmptyState icon={Eye} text="No visibility data yet. Process some pages to see insights." />
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <BreakdownCard title="By Intent" data={byIntent} total={allPrompts.length} />
-              <BreakdownCard title="By Journey Stage" data={byStage} total={allPrompts.length} />
-              <BreakdownCard title="By AI Model" data={byModel} total={allPrompts.length} />
-            </div>
-          )}
+          <EmptyState icon={Eye} text="Visibility data coming soon." />
         </TabsContent>
 
         {/* Prompts tab */}
@@ -544,27 +517,3 @@ export default function SiteDetail() {
   );
 }
 
-function BreakdownCard({ title, data, total }: { title: string; data: Record<string, number>; total: number }) {
-  const sorted = Object.entries(data).sort((a, b) => b[1] - a[1]);
-  return (
-    <div className="bg-white dark:bg-zinc-950 rounded-2xl border border-zinc-200/60 dark:border-zinc-800/60 shadow-sm p-5">
-      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-4">{title}</p>
-      <div className="space-y-3">
-        {sorted.map(([key, count]) => (
-          <div key={key}>
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-sm text-foreground capitalize">{key}</span>
-              <span className="text-xs text-muted-foreground font-mono">{count}</span>
-            </div>
-            <div className="h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-zinc-900 dark:bg-zinc-100"
-                style={{ width: `${Math.round((count / total) * 100)}%` }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
