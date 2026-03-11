@@ -4,7 +4,7 @@ import { useParams } from "wouter";
 import { motion } from "framer-motion";
 import {
   Globe, ExternalLink, AlertCircle, Loader2, FileText,
-  Link2, Eye, MessageSquare, Search, Sparkles, ChevronRight,
+  Link2, Eye, MessageSquare, Search, Sparkles, ChevronRight, Play,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,8 @@ export default function SiteDetail() {
   const [urlSearch, setUrlSearch] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [expandedTopics, setExpandedTopics] = useState<Set<string>>(new Set());
+  const [runningPrompts, setRunningPrompts] = useState<Set<string>>(new Set());
+  const [runningTopics, setRunningTopics] = useState<Set<string>>(new Set());
 
   function toggleTopic(topic: string) {
     setExpandedTopics(prev => {
@@ -93,6 +95,41 @@ export default function SiteDetail() {
       toast({ title: "Generation stopped", description: "No more URLs will be sent." });
     },
   });
+
+  async function runPrompt(prompt: Prompt, topic: string) {
+    if (!site) return;
+    const key = prompt.promptId ?? prompt.prompt;
+    setRunningPrompts(prev => new Set(prev).add(key));
+    try {
+      await apiRequest("POST", `/api/sites/${site.id}/run-prompt`, {
+        prompt: prompt.prompt,
+        intent: prompt.intent,
+        journey_stage: prompt.journeyStage,
+        topic,
+      });
+      toast({ title: "Prompt sent", description: prompt.prompt.slice(0, 80) });
+    } catch {
+      toast({ title: "Failed to run prompt", variant: "destructive" });
+    } finally {
+      setRunningPrompts(prev => { const n = new Set(prev); n.delete(key); return n; });
+    }
+  }
+
+  async function runTopic(topic: string, prompts: Prompt[]) {
+    if (!site) return;
+    setRunningTopics(prev => new Set(prev).add(topic));
+    try {
+      await apiRequest("POST", `/api/sites/${site.id}/run-topic`, {
+        topic,
+        prompts: prompts.map(p => ({ prompt: p.prompt, intent: p.intent, journeyStage: p.journeyStage })),
+      });
+      toast({ title: "Topic queued", description: `${prompts.length} prompts sent for "${topic}"` });
+    } catch {
+      toast({ title: "Failed to run topic", variant: "destructive" });
+    } finally {
+      setRunningTopics(prev => { const n = new Set(prev); n.delete(topic); return n; });
+    }
+  }
 
   const sitePages = site
     ? allPages.filter(p => p.pageUrl.includes(site.domain))
@@ -280,7 +317,7 @@ export default function SiteDetail() {
                     return (
                       <Fragment key={topic}>
                         <tr
-                          className="border-b border-zinc-100 dark:border-zinc-800/60 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors cursor-pointer select-none"
+                          className="border-b border-zinc-100 dark:border-zinc-800/60 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors cursor-pointer select-none group"
                           onClick={() => toggleTopic(topic)}
                           data-testid={`topic-row-${i}`}
                         >
@@ -296,28 +333,62 @@ export default function SiteDetail() {
                           <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
                           <td className="px-4 py-3 text-sm text-muted-foreground">0%</td>
                           <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
-                          <td className="px-4 py-3 text-sm font-semibold text-foreground text-right">{prompts.length}</td>
+                          <td className="px-4 py-3 text-right">
+                            <div className="flex items-center justify-end gap-3">
+                              <button
+                                onClick={e => { e.stopPropagation(); runTopic(topic, prompts); }}
+                                disabled={runningTopics.has(topic)}
+                                data-testid={`button-run-topic-${i}`}
+                                className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground disabled:opacity-40"
+                                title="Run all prompts in this topic"
+                              >
+                                {runningTopics.has(topic)
+                                  ? <Loader2 className="w-3 h-3 animate-spin" />
+                                  : <Play className="w-3 h-3" />
+                                }
+                                Run all
+                              </button>
+                              <span className="text-sm font-semibold text-foreground">{prompts.length}</span>
+                            </div>
+                          </td>
                         </tr>
-                        {isExpanded && prompts.map((prompt, j) => (
-                          <tr
-                            key={prompt.id}
-                            className="border-b border-zinc-100 dark:border-zinc-800/40 bg-zinc-50/50 dark:bg-zinc-900/30"
-                            data-testid={`prompt-row-${i}-${j}`}
-                          >
-                            <td className="pl-4 py-2.5"></td>
-                            <td colSpan={7} className="pl-4 pr-8 py-2.5">
-                              <p className="text-sm text-foreground">{prompt.prompt}</p>
-                              <div className="flex items-center gap-3 mt-1">
-                                {prompt.intent && (
-                                  <span className="text-xs text-muted-foreground capitalize">{prompt.intent}</span>
-                                )}
-                                {prompt.journeyStage && (
-                                  <span className="text-xs text-muted-foreground capitalize">{prompt.journeyStage}</span>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
+                        {isExpanded && prompts.map((prompt, j) => {
+                          const promptKey = prompt.promptId ?? prompt.prompt;
+                          const isRunning = runningPrompts.has(promptKey);
+                          return (
+                            <tr
+                              key={prompt.id}
+                              className="border-b border-zinc-100 dark:border-zinc-800/40 bg-zinc-50/50 dark:bg-zinc-900/30"
+                              data-testid={`prompt-row-${i}-${j}`}
+                            >
+                              <td className="pl-4 py-2.5">
+                                <button
+                                  onClick={() => runPrompt(prompt, topic)}
+                                  disabled={isRunning}
+                                  data-testid={`button-run-prompt-${i}-${j}`}
+                                  className="flex items-center justify-center w-5 h-5 rounded-full text-muted-foreground hover:text-foreground hover:bg-zinc-200 dark:hover:bg-zinc-700 disabled:opacity-40 transition-colors"
+                                  title="Run this prompt"
+                                >
+                                  {isRunning
+                                    ? <Loader2 className="w-3 h-3 animate-spin" />
+                                    : <Play className="w-3 h-3" />
+                                  }
+                                </button>
+                              </td>
+                              <td colSpan={7} className="pl-2 pr-8 py-2.5">
+                                <p className="text-sm text-foreground">{prompt.prompt}</p>
+                                <div className="flex items-center gap-3 mt-1">
+                                  {prompt.intent && (
+                                    <span className="text-xs text-muted-foreground capitalize">{prompt.intent}</span>
+                                  )}
+                                  {prompt.journeyStage && (
+                                    <span className="text-xs text-muted-foreground capitalize">{prompt.journeyStage}</span>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </Fragment>
                     );
                   })}

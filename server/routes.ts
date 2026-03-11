@@ -207,6 +207,63 @@ export async function registerRoutes(
     }
   });
 
+  // POST run a single prompt against AI models
+  app.post('/api/sites/:id/run-prompt', async (req, res) => {
+    const id = Number(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ message: 'Invalid id' });
+    try {
+      const site = await storage.getSite(id);
+      if (!site) return res.status(404).json({ message: 'Site not found' });
+      const { prompt, intent, journey_stage, topic } = req.body;
+      if (!prompt) return res.status(400).json({ message: 'prompt is required' });
+      const payload = { prompt, intent, journey_stage, topic, domain: site.domain };
+      const response = await fetch('https://n8n-dev.toolsforscale.com/webhook-test/run-prompt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json().catch(() => ({}));
+      return res.status(200).json({ success: true, data });
+    } catch (err) {
+      return res.status(500).json({ message: err instanceof Error ? err.message : 'Internal server error' });
+    }
+  });
+
+  // POST run all prompts for a topic (bulk, background)
+  app.post('/api/sites/:id/run-topic', async (req, res) => {
+    const id = Number(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ message: 'Invalid id' });
+    try {
+      const site = await storage.getSite(id);
+      if (!site) return res.status(404).json({ message: 'Site not found' });
+      const { topic, prompts } = req.body;
+      if (!topic || !Array.isArray(prompts) || prompts.length === 0) {
+        return res.status(400).json({ message: 'topic and prompts[] are required' });
+      }
+      res.status(202).json({ success: true, total: prompts.length });
+      (async () => {
+        console.log(`[run-topic] starting ${prompts.length} prompts for topic "${topic}" on ${site.domain}`);
+        for (let i = 0; i < prompts.length; i++) {
+          const p = prompts[i];
+          try {
+            const payload = { prompt: p.prompt, intent: p.intent, journey_stage: p.journeyStage, topic, domain: site.domain };
+            const response = await fetch('https://n8n-dev.toolsforscale.com/webhook-test/run-prompt', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            });
+            console.log(`[run-topic] ${response.status} (${i + 1}/${prompts.length}) — ${p.prompt.slice(0, 60)}`);
+          } catch (err: any) {
+            console.error(`[run-topic] failed (${i + 1}/${prompts.length}):`, err.message);
+          }
+        }
+        console.log(`[run-topic] done — ${prompts.length} prompts for "${topic}"`);
+      })();
+    } catch (err) {
+      return res.status(500).json({ message: err instanceof Error ? err.message : 'Internal server error' });
+    }
+  });
+
   // DELETE cancel an active generation loop for a site
   app.delete('/api/sites/:id/generate-prompts', (req, res) => {
     const id = Number(req.params.id);
