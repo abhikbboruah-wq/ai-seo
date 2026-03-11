@@ -84,8 +84,8 @@ function ExpandedPrompts({ prompts }: { prompts: Prompt[] }) {
             <tbody>
               {prompts.map((p) => (
                 <tr key={p.id} data-testid={`row-prompt-${p.id}`} className="border-b border-zinc-100 dark:border-zinc-800/50 last:border-0">
-                  <td className="pl-12 pr-4 py-2.5 text-sm text-foreground" data-testid={`text-prompt-${p.id}`}>
-                    {p.prompt}
+                  <td className="pl-12 pr-4 py-2.5 text-sm text-foreground max-w-sm" data-testid={`text-prompt-${p.id}`}>
+                    <span className="block truncate" title={p.prompt}>{p.prompt}</span>
                   </td>
                   <td className="px-4 py-2.5">
                     {p.intent ? (
@@ -136,8 +136,8 @@ function TopicTableRow({ row }: { row: TopicRow }) {
             {expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
           </button>
         </td>
-        <td className="px-4 py-3">
-          <p className="text-sm font-medium text-foreground" data-testid="text-topic-name">{row.topic}</p>
+        <td className="px-4 py-3 max-w-xs">
+          <p className="text-sm font-medium text-foreground truncate" title={row.topic} data-testid="text-topic-name">{row.topic}</p>
           <p className="text-xs text-muted-foreground mt-0.5">{row.executions} prompt{row.executions !== 1 ? "s" : ""}</p>
         </td>
         <td className="px-4 py-3 text-sm text-muted-foreground text-center">
