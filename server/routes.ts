@@ -136,20 +136,24 @@ export async function registerRoutes(
 
       const WEBHOOK = 'https://n8n-dev.toolsforscale.com/webhook-test/auto-generate-prompts';
 
-      // Respond first, then fire the webhook in the background
+      // Respond immediately, then send each URL one by one in the background
       res.status(202).json({ success: true, total: urls.length, domain: site.domain });
 
-      // Fire single request with all seed_urls — n8n splits them with:
-      // return ($json.seed_urls || []).map(url => ({ json: { url } }));
-      fetch(WEBHOOK, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ seed_urls: urls, domain: site.domain }),
-      }).then(r => {
-        console.log(`[generate-prompts] webhook responded ${r.status} for ${site.domain}`);
-      }).catch(err => {
-        console.error(`[generate-prompts] webhook error for ${site.domain}:`, err.message);
-      });
+      (async () => {
+        for (const url of urls) {
+          try {
+            const r = await fetch(WEBHOOK, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ url, domain: site.domain }),
+            });
+            console.log(`[generate-prompts] ${r.status} — ${url}`);
+          } catch (err) {
+            console.error(`[generate-prompts] failed — ${url}:`, (err as Error).message);
+          }
+        }
+        console.log(`[generate-prompts] done — sent ${urls.length} URLs for ${site.domain}`);
+      })();
 
     } catch (err) {
       console.error('[generate-prompts] error:', err);
