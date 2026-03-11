@@ -361,7 +361,7 @@ export default function SiteDetail() {
                               className="border-b border-zinc-100 dark:border-zinc-800/40 bg-zinc-50/50 dark:bg-zinc-900/30"
                               data-testid={`prompt-row-${i}-${j}`}
                             >
-                              <td className="pl-4 py-2.5">
+                              <td className="pl-4 py-3">
                                 <button
                                   onClick={() => runPrompt(prompt, topic)}
                                   disabled={isRunning}
@@ -375,17 +375,23 @@ export default function SiteDetail() {
                                   }
                                 </button>
                               </td>
-                              <td colSpan={7} className="pl-2 pr-8 py-2.5">
+                              <td className="pl-2 pr-4 py-3">
                                 <p className="text-sm text-foreground">{prompt.prompt}</p>
-                                <div className="flex items-center gap-3 mt-1">
+                                <div className="flex items-center gap-2 mt-1">
                                   {prompt.intent && (
-                                    <span className="text-xs text-muted-foreground capitalize">{prompt.intent}</span>
+                                    <span className="text-xs text-muted-foreground capitalize bg-zinc-100 dark:bg-zinc-800 rounded px-1.5 py-0.5">{prompt.intent}</span>
                                   )}
                                   {prompt.journeyStage && (
-                                    <span className="text-xs text-muted-foreground capitalize">{prompt.journeyStage}</span>
+                                    <span className="text-xs text-muted-foreground capitalize bg-zinc-100 dark:bg-zinc-800 rounded px-1.5 py-0.5">{prompt.journeyStage}</span>
                                   )}
                                 </div>
                               </td>
+                              <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
+                              <td className="px-4 py-3 text-sm text-muted-foreground">0%</td>
+                              <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
+                              <td className="px-4 py-3 text-sm text-muted-foreground">0%</td>
+                              <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
+                              <td className="px-4 py-3"></td>
                             </tr>
                           );
                         })}
