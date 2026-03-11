@@ -149,6 +149,29 @@ export default function SiteDetail() {
     }
   }
 
+  async function runPromptWithModels(prompt: Prompt, models: Set<ModelId>) {
+    const key = prompt.promptId ?? prompt.prompt;
+    setRunningPrompts(prev => new Set(prev).add(key));
+    try {
+      const allSelected = models.size === AI_MODELS.length;
+      const payload = allSelected
+        ? [{ llm: "all", prompt: prompt.prompt }]
+        : Array.from(models).map(m => ({ llm: m, prompt: prompt.prompt }));
+
+      const res = await fetch("https://n8n-dev.toolsforscale.com/webhook-test/fetch-llm-response", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      toast({ title: "Prompt sent", description: `Running on ${allSelected ? "all models" : Array.from(models).join(", ")}` });
+    } catch (err: any) {
+      toast({ title: "Failed to run prompt", description: err?.message, variant: "destructive" });
+    } finally {
+      setRunningPrompts(prev => { const n = new Set(prev); n.delete(key); return n; });
+    }
+  }
+
   async function runTopic(topic: string, prompts: Prompt[]) {
     if (!site) return;
     setRunningTopics(prev => new Set(prev).add(topic));
@@ -636,7 +659,7 @@ export default function SiteDetail() {
               data-testid="model-picker-run"
               onClick={() => {
                 if (!modelPickerPrompt) return;
-                runPrompt(modelPickerPrompt.prompt, modelPickerPrompt.topic);
+                runPromptWithModels(modelPickerPrompt.prompt, selectedModels);
                 setModelPickerPrompt(null);
               }}
               className="gap-2"
