@@ -85,9 +85,10 @@ export function AppSidebar() {
                   <SidebarMenuItem key={site.id}>
                     <SidebarMenuButton
                       asChild
+                      isActive={location === `/sites/${site.id}`}
                       data-testid={`link-site-${site.id}`}
                     >
-                      <Link href="/">
+                      <Link href={`/sites/${site.id}`}>
                         <div className="w-4 h-4 shrink-0 rounded overflow-hidden flex items-center justify-center bg-zinc-100 dark:bg-zinc-800">
                           <img
                             src={`https://www.google.com/s2/favicons?domain=${site.domain}&sz=32`}

@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
 import ApiTester from "@/pages/ApiTester";
 import DataView from "@/pages/DataView";
+import SiteDetail from "@/pages/SiteDetail";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 
@@ -14,6 +15,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/sites/:id" component={SiteDetail} />
       <Route path="/data" component={DataView} />
       <Route path="/test" component={ApiTester} />
       <Route component={NotFound} />
