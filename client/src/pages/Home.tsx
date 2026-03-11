@@ -316,6 +316,21 @@ export default function Home() {
                   <StepRow key={step.id} step={step} index={i} />
                 ))}
               </div>
+
+              {steps.some(s => s.id === "discover" && s.status === "done") && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.2, ease: "easeOut" }}
+                  className="mt-4 flex items-center gap-3 px-5 py-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40"
+                  data-testid="message-projects-ready"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <p className="text-sm text-emerald-800 dark:text-emerald-300">
+                    Your site is now available under <span className="font-semibold">Projects</span> in the sidebar.
+                  </p>
+                </motion.div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
