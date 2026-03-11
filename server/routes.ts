@@ -120,6 +120,38 @@ export async function registerRoutes(
     res.json(site);
   });
 
+  // POST generate prompts for a site — fires each seed URL to the n8n webhook one by one
+  app.post('/api/sites/:id/generate-prompts', async (req, res) => {
+    const id = Number(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ message: 'Invalid id' });
+    const site = await storage.getSite(id);
+    if (!site) return res.status(404).json({ message: 'Site not found' });
+
+    const urls = site.seedUrls;
+    if (urls.length === 0) {
+      return res.status(400).json({ message: 'No seed URLs found for this site' });
+    }
+
+    // Respond immediately — fire webhook calls in background
+    res.status(202).json({ success: true, total: urls.length, domain: site.domain });
+
+    const WEBHOOK = 'https://n8n-dev.toolsforscale.com/webhook-test/auto-generate-prompts';
+    const CONCURRENCY = 5;
+
+    for (let i = 0; i < urls.length; i += CONCURRENCY) {
+      const batch = urls.slice(i, i + CONCURRENCY);
+      await Promise.allSettled(
+        batch.map(url =>
+          fetch(WEBHOOK, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url, domain: site.domain }),
+          }).catch(() => { /* ignore individual failures */ })
+        )
+      );
+    }
+  });
+
   // POST save seed URLs — accepts either a single object or an array
   // Body: { "seed_urls": ["https://..."] }  OR  [{ "seed_urls": [...] }, ...]
   app.post('/api/sites', async (req, res) => {

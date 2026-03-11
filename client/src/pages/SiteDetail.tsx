@@ -40,14 +40,14 @@ export default function SiteDetail() {
   const { toast } = useToast();
 
   const generateMutation = useMutation({
-    mutationFn: async (domain: string) => {
-      const res = await apiRequest("POST", "/api/optimize", { domain });
+    mutationFn: async (siteId: number) => {
+      const res = await apiRequest("POST", `/api/sites/${siteId}/generate-prompts`);
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast({
         title: "Prompt generation started",
-        description: "The workflow has been triggered. Prompts will appear here once processed.",
+        description: `Sending ${data.total} URLs to the workflow. Prompts will appear here once processed.`,
       });
     },
     onError: () => {
@@ -226,7 +226,7 @@ export default function SiteDetail() {
               size="sm"
               data-testid="button-auto-generate"
               disabled={generateMutation.isPending}
-              onClick={() => site && generateMutation.mutate(site.domain)}
+              onClick={() => site && generateMutation.mutate(site.id)}
               className="gap-2 shrink-0"
             >
               {generateMutation.isPending
