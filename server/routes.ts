@@ -23,7 +23,7 @@ export async function registerRoutes(
 
       // 2. Fire webhook without awaiting — n8n can take minutes to complete
       const payload = [{ domain: input.domain }];
-      fetch('https://n8n-dev.toolsforscale.com/webhook-test/ai-optimization', {
+      fetch('https://n8n-dev.toolsforscale.com/webhook/ai-optimization', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -137,7 +137,7 @@ export async function registerRoutes(
         return res.status(400).json({ message: 'No seed URLs found for this site' });
       }
 
-      const WEBHOOK = 'https://n8n-dev.toolsforscale.com/webhook-test/auto-generate-prompts';
+      const WEBHOOK = 'https://n8n-dev.toolsforscale.com/webhook/auto-generate-prompts';
 
       // Cancel any existing run for this site before starting a new one
       activeGenerations.get(id)?.abort();
@@ -217,7 +217,7 @@ export async function registerRoutes(
       const { prompt, intent, journey_stage, topic } = req.body;
       if (!prompt) return res.status(400).json({ message: 'prompt is required' });
       const payload = { prompt, intent, journey_stage, topic, domain: site.domain };
-      const response = await fetch('https://n8n-dev.toolsforscale.com/webhook-test/run-prompt', {
+      const response = await fetch('https://n8n-dev.toolsforscale.com/webhook/run-prompt', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -247,7 +247,7 @@ export async function registerRoutes(
           const p = prompts[i];
           try {
             const payload = { prompt: p.prompt, intent: p.intent, journey_stage: p.journeyStage, topic, domain: site.domain };
-            const response = await fetch('https://n8n-dev.toolsforscale.com/webhook-test/run-prompt', {
+            const response = await fetch('https://n8n-dev.toolsforscale.com/webhook/run-prompt', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(payload),
