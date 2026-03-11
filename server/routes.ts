@@ -5,6 +5,9 @@ import { api } from "@shared/routes";
 import { upsertPageWithPromptSchema, batchUpsertSchema, saveSeedUrlsSchema, batchSaveSeedUrlsSchema } from "@shared/schema";
 import { z } from "zod";
 
+// Track active generation loops so they can be cancelled
+const activeGenerations = new Map<number, AbortController>();
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -136,29 +139,60 @@ export async function registerRoutes(
 
       const WEBHOOK = 'https://n8n-dev.toolsforscale.com/webhook-test/auto-generate-prompts';
 
+      // Cancel any existing run for this site before starting a new one
+      activeGenerations.get(id)?.abort();
+      const controller = new AbortController();
+      activeGenerations.set(id, controller);
+
       // Respond immediately, then send each URL one by one in the background
       res.status(202).json({ success: true, total: urls.length, domain: site.domain });
 
       (async () => {
+        let sent = 0;
         for (const url of urls) {
+          if (controller.signal.aborted) {
+            console.log(`[generate-prompts] cancelled after ${sent}/${urls.length} for ${site.domain}`);
+            break;
+          }
           try {
             const r = await fetch(WEBHOOK, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ url, domain: site.domain }),
+              signal: controller.signal,
             });
-            console.log(`[generate-prompts] ${r.status} — ${url}`);
-          } catch (err) {
-            console.error(`[generate-prompts] failed — ${url}:`, (err as Error).message);
+            sent++;
+            console.log(`[generate-prompts] ${r.status} (${sent}/${urls.length}) — ${url}`);
+          } catch (err: any) {
+            if (err.name === 'AbortError') {
+              console.log(`[generate-prompts] cancelled after ${sent}/${urls.length} for ${site.domain}`);
+              break;
+            }
+            console.error(`[generate-prompts] failed — ${url}:`, err.message);
           }
         }
-        console.log(`[generate-prompts] done — sent ${urls.length} URLs for ${site.domain}`);
+        activeGenerations.delete(id);
+        console.log(`[generate-prompts] done — ${sent}/${urls.length} URLs for ${site.domain}`);
       })();
 
     } catch (err) {
       console.error('[generate-prompts] error:', err);
       return res.status(500).json({ message: err instanceof Error ? err.message : 'Internal server error' });
     }
+  });
+
+  // DELETE cancel an active generation loop for a site
+  app.delete('/api/sites/:id/generate-prompts', (req, res) => {
+    const id = Number(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ message: 'Invalid id' });
+    const controller = activeGenerations.get(id);
+    if (controller) {
+      controller.abort();
+      activeGenerations.delete(id);
+      console.log(`[generate-prompts] cancelled by user for site ${id}`);
+      return res.status(200).json({ success: true, message: 'Generation cancelled' });
+    }
+    return res.status(200).json({ success: true, message: 'No active generation' });
   });
 
   // POST save seed URLs — accepts either a single object or an array

@@ -75,6 +75,17 @@ export default function SiteDetail() {
     },
   });
 
+  const cancelMutation = useMutation({
+    mutationFn: async (siteId: number) => {
+      const res = await apiRequest("DELETE", `/api/sites/${siteId}/generate-prompts`);
+      return res.json();
+    },
+    onSuccess: () => {
+      setIsGenerating(false);
+      toast({ title: "Generation stopped", description: "No more URLs will be sent." });
+    },
+  });
+
   const sitePages = site
     ? allPages.filter(p => p.pageUrl.includes(site.domain))
     : [];
@@ -236,11 +247,12 @@ export default function SiteDetail() {
                     {" URLs processed"}
                   </span>
                   <button
-                    onClick={() => setIsGenerating(false)}
-                    className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors ml-1"
+                    onClick={() => site && cancelMutation.mutate(site.id)}
+                    disabled={cancelMutation.isPending}
+                    className="text-xs text-zinc-400 hover:text-red-500 dark:hover:text-red-400 transition-colors ml-1"
                     data-testid="button-stop-tracking"
                   >
-                    Dismiss
+                    {cancelMutation.isPending ? "Stopping…" : "Stop & Dismiss"}
                   </button>
                 </div>
               )}
