@@ -1,46 +1,154 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
-import { Activity, Globe, ArrowRight, Server, CheckCircle2, AlertCircle } from "lucide-react";
+import {
+  Activity, Globe, Server, CheckCircle2, AlertCircle, Link2, Loader2,
+} from "lucide-react";
 
-import { optimizeRequestSchema, type OptimizeRequest } from "@shared/schema";
-import { useOptimize } from "@/hooks/use-optimization";
+import { optimizeRequestSchema, type OptimizeRequest, type Site } from "@shared/schema";
+import { api } from "@shared/routes";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
+  Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
 } from "@/components/ui/form";
-import { JsonViewer } from "@/components/json-viewer";
+
+type StepStatus = "idle" | "running" | "done" | "error";
+
+interface Step {
+  id: string;
+  label: string;
+  description: string;
+  status: StepStatus;
+  detail?: string;
+}
+
+const POLL_INTERVAL_MS = 4000;
+const POLL_TIMEOUT_MS = 5 * 60 * 1000; // 5 min max
 
 export default function Home() {
-  const [hasSubmitted, setHasSubmitted] = useState(false);
-  const optimizeMutation = useOptimize();
+  const [submitted, setSubmitted] = useState(false);
+  const [registeredDomain, setRegisteredDomain] = useState<string | null>(null);
+  const [steps, setSteps] = useState<Step[]>([]);
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pollStartRef = useRef<number>(0);
 
   const form = useForm<OptimizeRequest>({
     resolver: zodResolver(optimizeRequestSchema),
-    defaultValues: {
-      domain: "worldfitness.com.au",
-    },
+    defaultValues: { domain: "worldfitness.com.au" },
   });
 
-  const onSubmit = (data: OptimizeRequest) => {
-    setHasSubmitted(true);
-    optimizeMutation.mutate(data);
-  };
+  function setStep(id: string, patch: Partial<Step>) {
+    setSteps(prev => prev.map(s => s.id === id ? { ...s, ...patch } : s));
+  }
+
+  function stopPolling() {
+    if (pollRef.current) {
+      clearInterval(pollRef.current);
+      pollRef.current = null;
+    }
+  }
+
+  function startPolling(domain: string) {
+    pollStartRef.current = Date.now();
+    pollRef.current = setInterval(async () => {
+      try {
+        const elapsed = Date.now() - pollStartRef.current;
+        if (elapsed > POLL_TIMEOUT_MS) {
+          stopPolling();
+          setStep("discover", {
+            status: "error",
+            detail: "Timed out waiting for URLs to be discovered.",
+          });
+          return;
+        }
+
+        const res = await fetch("/api/sites");
+        if (!res.ok) return;
+        const sites: Site[] = await res.json();
+        const site = sites.find(s => s.domain === domain);
+
+        if (site && site.totalUrls > 0) {
+          stopPolling();
+          setStep("discover", {
+            status: "done",
+            detail: `${site.totalUrls.toLocaleString()} URLs discovered`,
+          });
+        }
+      } catch {
+        // network hiccup — keep polling
+      }
+    }, POLL_INTERVAL_MS);
+  }
+
+  async function onSubmit(data: OptimizeRequest) {
+    stopPolling();
+    setSubmitted(true);
+    setRegisteredDomain(data.domain);
+
+    setSteps([
+      {
+        id: "register",
+        label: "Registering domain",
+        description: `Saving ${data.domain} and triggering the optimization workflow`,
+        status: "running",
+      },
+      {
+        id: "discover",
+        label: "Discovering URLs",
+        description: "Waiting for your backend to crawl and return seed URLs",
+        status: "idle",
+      },
+    ]);
+
+    try {
+      const res = await fetch(api.optimization.call.path, {
+        method: api.optimization.call.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+
+      const json = await res.json();
+
+      if (!res.ok) {
+        // Fatal error (e.g. validation) — domain may not have been saved
+        setStep("register", {
+          status: "error",
+          detail: json?.message || "Registration failed",
+        });
+        return;
+      }
+
+      const webhookOk = json?.webhook?.ok ?? false;
+      setStep("register", {
+        status: "done",
+        detail: webhookOk
+          ? "Domain saved · workflow triggered"
+          : "Domain saved · workflow queued (webhook not active)",
+      });
+
+      setStep("discover", { status: "running" });
+      startPolling(data.domain);
+    } catch (err) {
+      setStep("register", {
+        status: "error",
+        detail: err instanceof Error ? err.message : "Unknown error",
+      });
+    }
+  }
+
+  useEffect(() => () => stopPolling(), []);
 
   return (
     <div className="min-h-screen bg-background flex flex-col relative overflow-hidden">
-      {/* Subtle background decoration */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-[500px] bg-gradient-to-b from-zinc-100 to-transparent dark:from-zinc-900 dark:to-transparent opacity-50 pointer-events-none -z-10" />
 
       <main className="flex-1 w-full max-w-3xl mx-auto px-6 py-24 sm:py-32 flex flex-col">
+
+        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -59,6 +167,7 @@ export default function Home() {
           </p>
         </motion.div>
 
+        {/* Form */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -77,29 +186,21 @@ export default function Home() {
                         <FormControl>
                           <div className="relative flex-1">
                             <Globe className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-400" />
-                            <Input 
-                              placeholder="e.g. example.com" 
+                            <Input
+                              data-testid="input-domain"
+                              placeholder="e.g. example.com"
                               className="pl-11 h-12 text-base rounded-xl bg-zinc-50/50 dark:bg-zinc-900/50 border-zinc-200 dark:border-zinc-800 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-300 transition-all shadow-none"
-                              {...field} 
+                              {...field}
                             />
                           </div>
                         </FormControl>
-                        <Button 
-                          type="submit" 
-                          disabled={optimizeMutation.isPending}
+                        <Button
+                          type="submit"
+                          data-testid="button-register"
+                          disabled={submitted && steps.some(s => s.status === "running")}
                           className="h-12 px-8 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-white dark:hover:bg-zinc-200 dark:text-black font-medium transition-all shadow-md shadow-zinc-900/10 hover:shadow-lg hover:shadow-zinc-900/20 active:scale-[0.98]"
                         >
-                          {optimizeMutation.isPending ? (
-                            <motion.div
-                              animate={{ rotate: 360 }}
-                              transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                              className="mr-2"
-                            >
-                              <Activity className="w-5 h-5 opacity-70" />
-                            </motion.div>
-                          ) : (
-                            <Server className="w-5 h-5 mr-2 opacity-70" />
-                          )}
+                          <Server className="w-5 h-5 mr-2 opacity-70" />
                           Register
                         </Button>
                       </div>
@@ -112,64 +213,112 @@ export default function Home() {
           </Form>
         </motion.div>
 
-        <AnimatePresence mode="wait">
-          {hasSubmitted && (
+        {/* Workflow steps */}
+        <AnimatePresence>
+          {submitted && steps.length > 0 && (
             <motion.div
-              key="results"
+              key="workflow"
               initial={{ opacity: 0, height: 0, marginTop: 0 }}
-              animate={{ opacity: 1, height: "auto", marginTop: 48 }}
+              animate={{ opacity: 1, height: "auto", marginTop: 40 }}
               exit={{ opacity: 0, height: 0, marginTop: 0 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="overflow-hidden"
             >
-              <div className="space-y-4">
-                <div className="flex items-center gap-3 pb-2 border-b border-zinc-100 dark:border-zinc-800/50">
-                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-900">
-                    {optimizeMutation.isPending ? (
-                       <Activity className="w-4 h-4 text-zinc-500 animate-pulse" />
-                    ) : optimizeMutation.isSuccess ? (
-                      <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-500" />
-                    ) : (
-                      <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-500" />
-                    )}
-                  </div>
-                  <div>
-                    <h3 className="text-base font-medium">Response Payload</h3>
-                    <p className="text-sm text-muted-foreground">
-                      {optimizeMutation.isPending 
-                        ? "Waiting for webhook to process..." 
-                        : optimizeMutation.isSuccess 
-                          ? "Run completed successfully" 
-                          : "Run encountered an error"}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-2">
-                  {optimizeMutation.isPending ? (
-                    <div className="h-48 rounded-lg border border-dashed border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/20 flex flex-col items-center justify-center gap-4 text-zinc-500">
-                      <motion.div
-                         animate={{ y: [0, -5, 0] }}
-                         transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                      >
-                         <ArrowRight className="w-6 h-6 rotate-90 opacity-50" />
-                      </motion.div>
-                      <span className="text-sm font-medium tracking-wide uppercase">Connecting</span>
-                    </div>
-                  ) : optimizeMutation.isSuccess ? (
-                    <JsonViewer data={optimizeMutation.data} />
-                  ) : optimizeMutation.isError ? (
-                    <div className="p-6 rounded-lg bg-red-50 dark:bg-red-950/20 border border-red-100 dark:border-red-900/30 text-red-800 dark:text-red-400">
-                      <p className="font-medium mb-1">Request failed</p>
-                      <p className="text-sm opacity-80">{optimizeMutation.error?.message || "An unknown error occurred"}</p>
-                    </div>
-                  ) : null}
-                </div>
+              <div className="bg-white dark:bg-zinc-950 rounded-2xl border border-zinc-200/60 dark:border-zinc-800/60 shadow-sm divide-y divide-zinc-100 dark:divide-zinc-800/50">
+                {steps.map((step, i) => (
+                  <StepRow key={step.id} step={step} index={i} />
+                ))}
               </div>
             </motion.div>
           )}
         </AnimatePresence>
+
       </main>
+    </div>
+  );
+}
+
+function StepRow({ step, index }: { step: Step; index: number }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -8 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.3, delay: index * 0.08 }}
+      className="flex items-start gap-4 px-6 py-5"
+      data-testid={`step-${step.id}`}
+    >
+      <div className="mt-0.5 shrink-0">
+        <StepIcon status={step.status} />
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2">
+          <p className="text-sm font-semibold text-foreground">{step.label}</p>
+          {step.status === "running" && (
+            <span className="inline-flex items-center gap-1 text-xs text-zinc-400 dark:text-zinc-500">
+              <motion.span
+                animate={{ opacity: [1, 0.3, 1] }}
+                transition={{ duration: 1.2, repeat: Infinity }}
+              >
+                ···
+              </motion.span>
+            </span>
+          )}
+        </div>
+        <p className="text-sm text-muted-foreground mt-0.5">{step.description}</p>
+        {step.detail && (
+          <motion.p
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            className={`text-xs font-medium mt-1.5 flex items-center gap-1.5 ${
+              step.status === "done"
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-red-600 dark:text-red-400"
+            }`}
+            data-testid={`detail-${step.id}`}
+          >
+            {step.status === "done" && <Link2 className="w-3 h-3" />}
+            {step.detail}
+          </motion.p>
+        )}
+      </div>
+    </motion.div>
+  );
+}
+
+function StepIcon({ status }: { status: StepStatus }) {
+  if (status === "done") {
+    return (
+      <motion.div
+        initial={{ scale: 0.5, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        className="w-8 h-8 rounded-full bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center"
+      >
+        <CheckCircle2 className="w-4.5 h-4.5 text-emerald-600 dark:text-emerald-400" />
+      </motion.div>
+    );
+  }
+  if (status === "error") {
+    return (
+      <motion.div
+        initial={{ scale: 0.5, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        className="w-8 h-8 rounded-full bg-red-50 dark:bg-red-950/40 flex items-center justify-center"
+      >
+        <AlertCircle className="w-4.5 h-4.5 text-red-600 dark:text-red-400" />
+      </motion.div>
+    );
+  }
+  if (status === "running") {
+    return (
+      <div className="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-950/40 flex items-center justify-center">
+        <Loader2 className="w-4 h-4 text-blue-600 dark:text-blue-400 animate-spin" />
+      </div>
+    );
+  }
+  // idle
+  return (
+    <div className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
+      <div className="w-2 h-2 rounded-full bg-zinc-300 dark:bg-zinc-600" />
     </div>
   );
 }

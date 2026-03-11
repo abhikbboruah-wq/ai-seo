@@ -33,11 +33,15 @@ export async function registerRoutes(
         responseData = await response.text();
       }
 
-      if (!response.ok) {
-        return res.status(500).json({ success: false, error: `External API error: ${response.statusText}`, data: responseData, site });
-      }
-
-      return res.status(200).json({ success: true, data: responseData, site });
+      return res.status(200).json({
+        success: true,
+        site,
+        webhook: {
+          ok: response.ok,
+          status: response.status,
+          data: responseData,
+        },
+      });
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json({ message: err.errors[0].message, field: err.errors[0].path.join('.') });
