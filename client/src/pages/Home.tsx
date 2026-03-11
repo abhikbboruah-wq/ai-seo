@@ -34,6 +34,7 @@ interface PersistedState {
 const STORAGE_KEY = "site_registration_state";
 const POLL_INTERVAL_MS = 3000;
 const POLL_TIMEOUT_MS = 5 * 60 * 1000;
+const SESSION_EXPIRY_MS = 10 * 60 * 1000; // treat sessions older than 10 min as stale
 
 function loadPersistedState(): PersistedState | null {
   try {
