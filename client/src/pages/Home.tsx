@@ -49,10 +49,10 @@ export default function Home() {
         >
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-4 border border-zinc-200/50 dark:border-zinc-800/50">
             <Activity className="w-3.5 h-3.5" />
-            <span>Webhook Trigger Interface</span>
+            <span>Site Registration</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-medium tracking-tight text-foreground">
-            Domain Optimization
+            Register Site
           </h1>
           <p className="text-lg text-muted-foreground max-w-xl leading-relaxed">
             Trigger the external optimization workflow for a specific domain. The payload will be automatically formatted and sent to the configured webhook.

@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/sidebar";
 
 const navItems = [
-  { title: "Optimize", url: "/", icon: Activity },
+  { title: "Register Site", url: "/", icon: Activity },
   { title: "Data", url: "/data", icon: Database },
   { title: "API Tester", url: "/test", icon: FlaskConical },
 ];
