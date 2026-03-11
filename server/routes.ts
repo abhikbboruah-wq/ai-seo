@@ -2,7 +2,7 @@ import type { Express } from "express";
 import type { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
-import { upsertPageWithPromptSchema, batchUpsertSchema } from "@shared/schema";
+import { upsertPageWithPromptSchema, batchUpsertSchema, saveSeedUrlsSchema, batchSaveSeedUrlsSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -108,6 +108,59 @@ export async function registerRoutes(
     const id = Number(req.params.id);
     if (isNaN(id)) return res.status(400).json({ message: 'Invalid id' });
     await storage.deletePrompt(id);
+    res.status(204).send();
+  });
+
+  // GET all sites
+  app.get('/api/sites', async (_req, res) => {
+    const allSites = await storage.getSites();
+    res.json(allSites);
+  });
+
+  // GET a single site by id
+  app.get('/api/sites/:id', async (req, res) => {
+    const id = Number(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ message: 'Invalid id' });
+    const site = await storage.getSite(id);
+    if (!site) return res.status(404).json({ message: 'Site not found' });
+    res.json(site);
+  });
+
+  // POST save seed URLs for a single domain
+  // Body: { "seed_urls": ["https://..."] }
+  app.post('/api/sites', async (req, res) => {
+    try {
+      const input = saveSeedUrlsSchema.parse(req.body);
+      const site = await storage.saveSeedUrls(input);
+      res.status(200).json({ success: true, site });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message, field: err.errors[0].path.join('.') });
+      }
+      return res.status(500).json({ message: err instanceof Error ? err.message : 'Internal Server Error' });
+    }
+  });
+
+  // POST batch save seed URLs for multiple domains
+  // Body: [{ "seed_urls": ["https://..."] }, ...]
+  app.post('/api/sites/batch', async (req, res) => {
+    try {
+      const input = batchSaveSeedUrlsSchema.parse(req.body);
+      const result = await storage.batchSaveSeedUrls(input);
+      res.status(200).json({ success: true, ...result });
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message, field: err.errors[0].path.join('.') });
+      }
+      return res.status(500).json({ message: err instanceof Error ? err.message : 'Internal Server Error' });
+    }
+  });
+
+  // DELETE a site by id
+  app.delete('/api/sites/:id', async (req, res) => {
+    const id = Number(req.params.id);
+    if (isNaN(id)) return res.status(400).json({ message: 'Invalid id' });
+    await storage.deleteSite(id);
     res.status(204).send();
   });
 

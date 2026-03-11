@@ -1,4 +1,4 @@
-import { pgTable, text, serial, real, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, real, timestamp, integer } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -27,6 +27,27 @@ export const prompts = pgTable("prompts", {
   confidence: real("confidence"),
   createdAt: timestamp("created_at").defaultNow(),
 });
+
+export const sites = pgTable("sites", {
+  id: serial("id").primaryKey(),
+  domain: text("domain").notNull().unique(),
+  seedUrls: text("seed_urls").array().notNull().default([]),
+  totalUrls: integer("total_urls").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertSiteSchema = createInsertSchema(sites).omit({ id: true, createdAt: true, updatedAt: true });
+export type Site = typeof sites.$inferSelect;
+export type InsertSite = z.infer<typeof insertSiteSchema>;
+
+export const saveSeedUrlsSchema = z.object({
+  seed_urls: z.array(z.string().url()).min(1, "At least one URL is required"),
+});
+export type SaveSeedUrls = z.infer<typeof saveSeedUrlsSchema>;
+
+export const batchSaveSeedUrlsSchema = z.array(saveSeedUrlsSchema);
+export type BatchSaveSeedUrls = z.infer<typeof batchSaveSeedUrlsSchema>;
 
 export const pagesRelations = relations(pages, ({ many }) => ({
   prompts: many(prompts),

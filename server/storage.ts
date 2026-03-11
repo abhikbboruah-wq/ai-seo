@@ -1,5 +1,9 @@
 import { db } from "./db";
-import { pages, prompts, type Page, type Prompt, type PageWithPrompts, type UpsertPageWithPrompt } from "@shared/schema";
+import {
+  pages, prompts, sites,
+  type Page, type Prompt, type PageWithPrompts, type UpsertPageWithPrompt,
+  type Site, type SaveSeedUrls,
+} from "@shared/schema";
 import { eq } from "drizzle-orm";
 
 export interface IStorage {
@@ -10,6 +14,11 @@ export interface IStorage {
   deletePage(id: number): Promise<void>;
   getPrompts(): Promise<Prompt[]>;
   deletePrompt(id: number): Promise<void>;
+  getSites(): Promise<Site[]>;
+  getSite(id: number): Promise<Site | undefined>;
+  saveSeedUrls(data: SaveSeedUrls): Promise<Site>;
+  batchSaveSeedUrls(records: SaveSeedUrls[]): Promise<{ saved: number; domains: string[] }>;
+  deleteSite(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -86,21 +95,14 @@ export class DatabaseStorage implements IStorage {
   async batchUpsert(records: UpsertPageWithPrompt[]): Promise<{ inserted: number; updated: number }> {
     let inserted = 0;
     let updated = 0;
-
     for (const record of records) {
       const existing = await db.query.prompts.findFirst({
         where: eq(prompts.promptId, record.prompt_id),
       });
-
       await this.upsertPageWithPrompt(record);
-
-      if (existing) {
-        updated++;
-      } else {
-        inserted++;
-      }
+      if (existing) updated++;
+      else inserted++;
     }
-
     return { inserted, updated };
   }
 
@@ -114,6 +116,50 @@ export class DatabaseStorage implements IStorage {
 
   async deletePrompt(id: number): Promise<void> {
     await db.delete(prompts).where(eq(prompts.id, id));
+  }
+
+  async getSites(): Promise<Site[]> {
+    return await db.select().from(sites).orderBy(sites.createdAt);
+  }
+
+  async getSite(id: number): Promise<Site | undefined> {
+    const [site] = await db.select().from(sites).where(eq(sites.id, id));
+    return site;
+  }
+
+  async saveSeedUrls(data: SaveSeedUrls): Promise<Site> {
+    const domain = new URL(data.seed_urls[0]).hostname;
+    const [site] = await db
+      .insert(sites)
+      .values({
+        domain,
+        seedUrls: data.seed_urls,
+        totalUrls: data.seed_urls.length,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: sites.domain,
+        set: {
+          seedUrls: data.seed_urls,
+          totalUrls: data.seed_urls.length,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return site;
+  }
+
+  async batchSaveSeedUrls(records: SaveSeedUrls[]): Promise<{ saved: number; domains: string[] }> {
+    const domains: string[] = [];
+    for (const record of records) {
+      const site = await this.saveSeedUrls(record);
+      domains.push(site.domain);
+    }
+    return { saved: domains.length, domains };
+  }
+
+  async deleteSite(id: number): Promise<void> {
+    await db.delete(sites).where(eq(sites.id, id));
   }
 }
 
