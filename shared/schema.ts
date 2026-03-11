@@ -1,4 +1,4 @@
-import { pgTable, text, serial, real, timestamp, unique } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, real, timestamp } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -69,3 +69,17 @@ export type UpsertPageWithPrompt = z.infer<typeof upsertPageWithPromptSchema>;
 
 export const batchUpsertSchema = z.array(upsertPageWithPromptSchema);
 export type BatchUpsert = z.infer<typeof batchUpsertSchema>;
+
+export const optimizeRequestSchema = z.object({
+  domain: z.string().min(1, "Domain is required").default("worldfitness.com.au"),
+});
+
+export type OptimizeRequest = z.infer<typeof optimizeRequestSchema>;
+
+export const optimizeResponseSchema = z.object({
+  success: z.boolean(),
+  data: z.any().optional(),
+  error: z.string().optional(),
+});
+
+export type OptimizeResponse = z.infer<typeof optimizeResponseSchema>;
