@@ -122,26 +122,39 @@ export async function registerRoutes(
 
   // POST generate prompts for a site — fires each seed URL to the n8n webhook one by one
   app.post('/api/sites/:id/generate-prompts', async (req, res) => {
-    const id = Number(req.params.id);
-    if (isNaN(id)) return res.status(400).json({ message: 'Invalid id' });
-    const site = await storage.getSite(id);
-    if (!site) return res.status(404).json({ message: 'Site not found' });
+    try {
+      const id = Number(req.params.id);
+      if (isNaN(id)) return res.status(400).json({ message: 'Invalid id' });
 
-    const urls = site.seedUrls;
-    if (urls.length === 0) {
-      return res.status(400).json({ message: 'No seed URLs found for this site' });
+      const site = await storage.getSite(id);
+      if (!site) return res.status(404).json({ message: 'Site not found' });
+
+      const urls = Array.isArray(site.seedUrls) ? site.seedUrls : [];
+      if (urls.length === 0) {
+        return res.status(400).json({ message: 'No seed URLs found for this site' });
+      }
+
+      const WEBHOOK = 'https://n8n-dev.toolsforscale.com/webhook-test/auto-generate-prompts';
+
+      // Respond first, then fire the webhook in the background
+      res.status(202).json({ success: true, total: urls.length, domain: site.domain });
+
+      // Fire single request with all seed_urls — n8n splits them with:
+      // return ($json.seed_urls || []).map(url => ({ json: { url } }));
+      fetch(WEBHOOK, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seed_urls: urls, domain: site.domain }),
+      }).then(r => {
+        console.log(`[generate-prompts] webhook responded ${r.status} for ${site.domain}`);
+      }).catch(err => {
+        console.error(`[generate-prompts] webhook error for ${site.domain}:`, err.message);
+      });
+
+    } catch (err) {
+      console.error('[generate-prompts] error:', err);
+      return res.status(500).json({ message: err instanceof Error ? err.message : 'Internal server error' });
     }
-
-    const WEBHOOK = 'https://n8n-dev.toolsforscale.com/webhook-test/auto-generate-prompts';
-
-    // Fire single request with all seed_urls — n8n splits them internally
-    fetch(WEBHOOK, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ seed_urls: urls, domain: site.domain }),
-    }).catch(() => { /* ignore webhook errors */ });
-
-    res.status(202).json({ success: true, total: urls.length, domain: site.domain });
   });
 
   // POST save seed URLs — accepts either a single object or an array
