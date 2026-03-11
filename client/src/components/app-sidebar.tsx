@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { Globe, FlaskConical, Database, Activity } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import type { PageWithPrompts } from "@shared/schema";
+import type { PageWithPrompts, Site } from "@shared/schema";
 import {
   Sidebar,
   SidebarContent,
@@ -28,6 +28,13 @@ export function AppSidebar() {
   const { data: pages } = useQuery<PageWithPrompts[]>({
     queryKey: ["/api/pages"],
   });
+
+  const { data: sites = [] } = useQuery<Site[]>({
+    queryKey: ["/api/sites"],
+    refetchInterval: 5000,
+  });
+
+  const registeredSites = sites.filter(s => s.totalUrls > 0);
 
   const totalPages = pages?.length ?? 0;
   const totalPrompts = pages?.reduce((acc, p) => acc + p.prompts.length, 0) ?? 0;
@@ -68,6 +75,37 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        {registeredSites.length > 0 && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Projects</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {registeredSites.map((site) => (
+                  <SidebarMenuItem key={site.id}>
+                    <SidebarMenuButton
+                      asChild
+                      data-testid={`link-site-${site.id}`}
+                    >
+                      <Link href="/">
+                        <div className="w-4 h-4 shrink-0 rounded overflow-hidden flex items-center justify-center bg-zinc-100 dark:bg-zinc-800">
+                          <img
+                            src={`https://www.google.com/s2/favicons?domain=${site.domain}&sz=32`}
+                            alt={site.domain}
+                            className="w-4 h-4"
+                            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
+                          />
+                        </div>
+                        <span className="truncate">{site.domain}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                    <SidebarMenuBadge>{site.totalUrls.toLocaleString()}</SidebarMenuBadge>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
 
         {pages && pages.length > 0 && (
           <SidebarGroup>
