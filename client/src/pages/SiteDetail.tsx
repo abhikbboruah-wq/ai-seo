@@ -347,7 +347,10 @@ export default function SiteDetail() {
   }
 
   const sitePages = site
-    ? allPages.filter(p => p.pageUrl.includes(site.domain))
+    ? allPages.filter(p => {
+        try { return new URL(p.pageUrl).hostname === site.domain; }
+        catch { return p.pageUrl.includes(site.domain); }
+      })
     : [];
 
   const allPrompts: Prompt[] = sitePages.flatMap(p => p.prompts);
