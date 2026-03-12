@@ -181,13 +181,36 @@ export default function SiteDetail() {
   const [expandedTopics, setExpandedTopics] = useState<Set<string>>(new Set());
   const [runningPrompts, setRunningPrompts] = useState<Set<string>>(new Set());
   const [runningTopics, setRunningTopics] = useState<Set<string>>(new Set());
-  const [modelPickerPrompt, setModelPickerPrompt] = useState<{ prompt: Prompt; topic: string } | null>(null);
+  const [selectedPromptKeys, setSelectedPromptKeys] = useState<Set<string>>(new Set());
+  const [modelPickerQueue, setModelPickerQueue] = useState<{ prompts: Prompt[]; topic: string } | null>(null);
   const [selectedModels, setSelectedModels] = useState<Set<ModelId>>(new Set());
 
-  function openModelPicker(prompt: Prompt, topic: string) {
-    setModelPickerPrompt({ prompt, topic });
+  function openModelPicker(prompts: Prompt | Prompt[], topic: string) {
+    const arr = Array.isArray(prompts) ? prompts : [prompts];
+    setModelPickerQueue({ prompts: arr, topic });
     setSelectedModels(new Set());
   }
+
+  function togglePromptSelection(key: string) {
+    setSelectedPromptKeys(prev => {
+      const next = new Set(prev);
+      next.has(key) ? next.delete(key) : next.add(key);
+      return next;
+    });
+  }
+
+  function toggleTopicSelection(prompts: Prompt[]) {
+    const keys = prompts.map(p => p.promptId ?? p.prompt);
+    const allSelected = keys.every(k => selectedPromptKeys.has(k));
+    setSelectedPromptKeys(prev => {
+      const next = new Set(prev);
+      if (allSelected) keys.forEach(k => next.delete(k));
+      else keys.forEach(k => next.add(k));
+      return next;
+    });
+  }
+
+  function clearSelection() { setSelectedPromptKeys(new Set()); }
 
   function toggleModel(id: ModelId) {
     setSelectedModels(prev => {
@@ -279,14 +302,15 @@ export default function SiteDetail() {
     }
   }
 
-  async function runPromptWithModels(prompt: Prompt, models: Set<ModelId>) {
-    const key = prompt.promptId ?? prompt.prompt;
-    setRunningPrompts(prev => new Set(prev).add(key));
+  async function runPromptsWithModels(prompts: Prompt[], models: Set<ModelId>) {
+    const keys = prompts.map(p => p.promptId ?? p.prompt);
+    setRunningPrompts(prev => { const n = new Set(prev); keys.forEach(k => n.add(k)); return n; });
     try {
       const allSelected = models.size === AI_MODELS.length;
-      const payload = allSelected
-        ? [{ llm: "all", prompt: prompt.prompt }]
-        : Array.from(models).map(m => ({ llm: m, prompt: prompt.prompt }));
+      const modelList = allSelected ? ["all"] : Array.from(models);
+      const payload = modelList.flatMap(llm =>
+        prompts.map(p => ({ llm, prompt: p.prompt }))
+      );
 
       const res = await fetch("https://n8n-dev.toolsforscale.com/webhook/fetch-llm-response", {
         method: "POST",
@@ -294,11 +318,14 @@ export default function SiteDetail() {
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      toast({ title: "Prompt sent", description: `Running on ${allSelected ? "all models" : Array.from(models).join(", ")}` });
+      toast({
+        title: `${prompts.length} prompt${prompts.length > 1 ? "s" : ""} sent`,
+        description: `Running on ${allSelected ? "all models" : Array.from(models).join(", ")}`,
+      });
     } catch (err: any) {
-      toast({ title: "Failed to run prompt", description: err?.message, variant: "destructive" });
+      toast({ title: "Failed to run prompts", description: err?.message, variant: "destructive" });
     } finally {
-      setRunningPrompts(prev => { const n = new Set(prev); n.delete(key); return n; });
+      setRunningPrompts(prev => { const n = new Set(prev); keys.forEach(k => n.delete(k)); return n; });
     }
   }
 
@@ -492,7 +519,8 @@ export default function SiteDetail() {
               <table className="w-full">
                 <thead className="sticky top-0 bg-background border-b border-border">
                   <tr>
-                    <th className="w-6 pl-4"></th>
+                    <th className="w-4 pl-4"></th>
+                    <th className="w-6 pl-2"></th>
                     <th className="pl-2 pr-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Topic</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider w-32">Visibility Rank</th>
                     <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider w-32">Visibility Score</th>
@@ -514,6 +542,23 @@ export default function SiteDetail() {
                         >
                           <td className="pl-4 py-3">
                             <ChevronRight className={`w-3.5 h-3.5 text-muted-foreground transition-transform duration-150 ${isExpanded ? "rotate-90" : ""}`} />
+                          </td>
+                          <td className="pl-2 py-3" onClick={e => e.stopPropagation()}>
+                            {(() => {
+                              const topicKeys = prompts.map(p => p.promptId ?? p.prompt);
+                              const allChecked = topicKeys.length > 0 && topicKeys.every(k => selectedPromptKeys.has(k));
+                              const someChecked = topicKeys.some(k => selectedPromptKeys.has(k));
+                              return (
+                                <input
+                                  type="checkbox"
+                                  checked={allChecked}
+                                  ref={el => { if (el) el.indeterminate = someChecked && !allChecked; }}
+                                  onChange={() => toggleTopicSelection(prompts)}
+                                  className="w-3.5 h-3.5 rounded accent-zinc-900 dark:accent-zinc-100 cursor-pointer"
+                                  data-testid={`checkbox-topic-${i}`}
+                                />
+                              );
+                            })()}
                           </td>
                           <td className="pl-2 pr-4 py-3">
                             <p className="text-sm font-medium text-foreground">{topic}</p>
@@ -546,12 +591,15 @@ export default function SiteDetail() {
                         {isExpanded && prompts.map((prompt, j) => {
                           const promptKey = prompt.promptId ?? prompt.prompt;
                           const isRunning = runningPrompts.has(promptKey);
+                          const isChecked = selectedPromptKeys.has(promptKey);
                           return (
                             <tr
                               key={prompt.id}
                               className={`border-b border-zinc-100 dark:border-zinc-800/40 transition-colors ${
                                 isRunning
                                   ? "bg-blue-50/60 dark:bg-blue-950/20"
+                                  : isChecked
+                                  ? "bg-zinc-100/80 dark:bg-zinc-800/40"
                                   : "bg-zinc-50/50 dark:bg-zinc-900/30"
                               }`}
                               data-testid={`prompt-row-${i}-${j}`}
@@ -569,6 +617,15 @@ export default function SiteDetail() {
                                     : <Play className="w-3 h-3" />
                                   }
                                 </button>
+                              </td>
+                              <td className="pl-2 py-3">
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  onChange={() => togglePromptSelection(promptKey)}
+                                  className="w-3.5 h-3.5 rounded accent-zinc-900 dark:accent-zinc-100 cursor-pointer"
+                                  data-testid={`checkbox-prompt-${i}-${j}`}
+                                />
                               </td>
                               <td className="pl-2 pr-4 py-3">
                                 <p className={`text-sm ${isRunning ? "text-foreground" : "text-foreground"}`}>{prompt.prompt}</p>
@@ -604,6 +661,34 @@ export default function SiteDetail() {
               </table>
             )}
           </div>
+
+          {/* Floating multi-select action bar */}
+          {selectedPromptKeys.size > 0 && (
+            <div className="shrink-0 border-t border-border bg-background px-8 py-3 flex items-center gap-4">
+              <span className="text-sm font-medium text-foreground">
+                {selectedPromptKeys.size} prompt{selectedPromptKeys.size > 1 ? "s" : ""} selected
+              </span>
+              <button
+                onClick={clearSelection}
+                className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Clear
+              </button>
+              <div className="flex-1" />
+              <Button
+                size="sm"
+                data-testid="button-run-selected"
+                className="gap-2"
+                onClick={() => {
+                  const selected = allPrompts.filter(p => selectedPromptKeys.has(p.promptId ?? p.prompt));
+                  openModelPicker(selected, "");
+                }}
+              >
+                <Play className="w-3.5 h-3.5" />
+                Run {selectedPromptKeys.size} prompt{selectedPromptKeys.size > 1 ? "s" : ""}
+              </Button>
+            </div>
+          )}
         </TabsContent>
 
         {/* Queries tab */}
@@ -738,12 +823,18 @@ export default function SiteDetail() {
       </Tabs>
 
       {/* Model Picker Modal */}
-      <Dialog open={!!modelPickerPrompt} onOpenChange={open => { if (!open) setModelPickerPrompt(null); }}>
+      <Dialog open={!!modelPickerQueue} onOpenChange={open => { if (!open) setModelPickerQueue(null); }}>
         <DialogContent className="max-w-md" data-testid="model-picker-modal">
           <DialogHeader>
-            <DialogTitle className="text-base font-semibold">Run Prompt</DialogTitle>
+            <DialogTitle className="text-base font-semibold">
+              {modelPickerQueue && modelPickerQueue.prompts.length > 1
+                ? `Run ${modelPickerQueue.prompts.length} prompts`
+                : "Run Prompt"}
+            </DialogTitle>
             <DialogDescription className="text-sm text-muted-foreground line-clamp-2 mt-1">
-              {modelPickerPrompt?.prompt.prompt}
+              {modelPickerQueue && modelPickerQueue.prompts.length === 1
+                ? modelPickerQueue.prompts[0].prompt
+                : modelPickerQueue && `${modelPickerQueue.prompts.length} prompts selected`}
             </DialogDescription>
           </DialogHeader>
 
@@ -799,7 +890,7 @@ export default function SiteDetail() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setModelPickerPrompt(null)}
+              onClick={() => setModelPickerQueue(null)}
               data-testid="model-picker-cancel"
             >
               Cancel
@@ -809,9 +900,10 @@ export default function SiteDetail() {
               disabled={selectedModels.size === 0}
               data-testid="model-picker-run"
               onClick={() => {
-                if (!modelPickerPrompt) return;
-                runPromptWithModels(modelPickerPrompt.prompt, selectedModels);
-                setModelPickerPrompt(null);
+                if (!modelPickerQueue) return;
+                runPromptsWithModels(modelPickerQueue.prompts, selectedModels);
+                clearSelection();
+                setModelPickerQueue(null);
               }}
               className="gap-2"
             >
