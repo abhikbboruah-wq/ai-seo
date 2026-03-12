@@ -4,7 +4,7 @@ import { useParams } from "wouter";
 import { motion } from "framer-motion";
 import {
   Globe, ExternalLink, AlertCircle, Loader2, FileText,
-  Link2, Eye, MessageSquare, Search, Sparkles, ChevronRight, Play, Check, Settings,
+  Link2, Eye, MessageSquare, Search, Sparkles, ChevronRight, Play, Check, Settings, X,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -421,6 +421,28 @@ export default function SiteDetail() {
     }
   }
 
+  function stopPrompt(promptKey: string, promptText: string) {
+    setRunningPrompts(prev => {
+      const n = new Set(prev);
+      n.delete(promptKey);
+      return n;
+    });
+    for (const [jobId, job] of pendingJobs.entries()) {
+      if (job.prompts.includes(promptText)) {
+        const remainingRunning = job.prompts.filter(p => {
+          const match = allPrompts.find(ap => ap.prompt === p);
+          const key = match ? (match.promptId ?? match.prompt) : p;
+          return key !== promptKey && runningPrompts.has(key);
+        });
+        if (remainingRunning.length === 0) {
+          stopPollingForJob(jobId);
+          setPendingJobs(prev => { const n = new Map(prev); n.delete(jobId); return n; });
+        }
+        break;
+      }
+    }
+  }
+
   async function runTopic(topic: string, prompts: Prompt[]) {
     if (!site) return;
     setRunningTopics(prev => new Set(prev).add(topic));
@@ -740,9 +762,17 @@ export default function SiteDetail() {
                               <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
                               <td className="px-4 py-3 text-right">
                                 {isRunning && (
-                                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/40 rounded-full px-2.5 py-1">
+                                  <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/40 rounded-full pl-2.5 pr-1 py-1">
                                     <Loader2 className="w-3 h-3 animate-spin" />
                                     Processing…
+                                    <button
+                                      onClick={() => stopPrompt(promptKey, prompt.prompt)}
+                                      data-testid={`button-stop-prompt-${i}-${j}`}
+                                      className="ml-0.5 flex items-center justify-center w-4 h-4 rounded-full hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors"
+                                      title="Stop execution"
+                                    >
+                                      <X className="w-2.5 h-2.5" />
+                                    </button>
                                   </span>
                                 )}
                                 {!isRunning && llmResultsMap.has(prompt.prompt) && (

@@ -1,0 +1,99 @@
+[
+  {
+    "version": "0.1.20260311",
+    "status_code": 20000,
+    "status_message": "Ok.",
+    "time": "5.9837 sec.",
+    "cost": 0.0300216,
+    "tasks_count": 1,
+    "tasks_error": 0,
+    "tasks": [
+      {
+        "id": "03130114-1013-0612-0000-856bf42b9af7",
+        "status_code": 20000,
+        "status_message": "Ok.",
+        "time": "5.9493 sec.",
+        "cost": 0.0300216,
+        "result_count": 1,
+        "path": [
+          "v3",
+          "ai_optimization",
+          "chat_gpt",
+          "llm_responses",
+          "live"
+        ],
+        "data": {
+          "api": "ai_optimization",
+          "function": "llm_responses",
+          "se": "chat_gpt",
+          "max_output_tokens": 900,
+          "temperature": 0.3,
+          "top_p": 0.5,
+          "model_name": "gpt-4.1-mini",
+          "web_search": true,
+          "web_search_country_iso_code": "AU",
+          "web_search_city": "Australia",
+          "user_prompt": "Who are the best SEO agencies in Melbourne?"
+        },
+        "result": [
+          {
+            "model_name": "gpt-4.1-mini-2025-04-14",
+            "input_tokens": 8174,
+            "output_tokens": 720,
+            "web_search": true,
+            "money_spent": 0.0294216,
+            "datetime": "2026-03-13 01:14:51 +00:00",
+            "items": [
+              {
+                "type": "message",
+                "sections": [
+                  {
+                    "type": "text",
+                    "text": "Melbourne boasts a vibrant digital marketing landscape, with numerous SEO agencies offering a range of services to enhance online visibility. Here are some of the top-rated SEO agencies in Melbourne:\n\n**[Verve Innovation](https://www.google.com/maps/search/Verve+Innovation%2C+Melbourne%2C+Australia?utm_source=openai)**\n_Melbourne, Australia_\nA full-service SEO agency specializing in local and e-commerce SEO, with retainer packages ranging from $1,200 to $5,000. They are AI-SEO ready and hold top SERP positions for competitive keywords.\n\n**[Clearwater Agency](https://www.google.com/maps/search/Clearwater+Agency%2C+Melbourne%2C+Australia?utm_source=openai)**\n_Melbourne, Australia_\nFocuses on data and analytics-driven SEO strategies, offering retainer packages between $4,000 and $10,000. They are AI-SEO ready and cater to enterprise-level clients.\n\n**[Impressive Digital](https://www.google.com/maps/search/Impressive+Digital%2C+Melbourne%2C+Australia?utm_source=openai)**\n_Melbourne, Australia_\nProvides full-service digital marketing solutions with retainer packages from $2,500 to $7,000. They are AI-SEO ready and serve mid-market businesses.\n\n**[First Page](https://www.google.com/maps/search/First+Page%2C+Melbourne%2C+Australia?utm_source=openai)**\n_Melbourne, Australia_\nSpecializes in performance-driven SEO with retainer packages ranging from $2,000 to $6,000. They offer partial AI-SEO readiness and are ideal for startups and growth-focused businesses.\n\n**[Digital Eagles](https://www.google.com/maps/search/Digital+Eagles%2C+Melbourne%2C+Australia?utm_source=openai)**\n_Melbourne, Australia_\nOffers local and technical SEO services with retainer packages between $1,800 and $5,000. They provide partial AI-SEO readiness and are well-suited for local businesses.\n\n**[Prosperity Media](https://www.google.com/maps/search/Prosperity+Media%2C+Melbourne%2C+Australia?utm_source=openai)**\n_Melbourne, Australia_\nSpecializes in authority and content-driven SEO strategies, with retainer packages from $3,000 to $7,500. They are AI-SEO ready and cater to content-led brands.\n\n**[StudioHawk](https://www.google.com/maps/search/StudioHawk%2C+Melbourne%2C+Australia?utm_source=openai)**\n_Melbourne, Australia_\nAustralia's largest dedicated SEO agency, known for technical SEO and digital PR. They have a team of over 70 members and offer services including on-page optimization, content strategy, and link building.\n\n**[SEO Melbourne](https://www.google.com/maps/search/SEO+Melbourne%2C+Melbourne%2C+Australia?utm_source=openai)**\n_Melbourne, Australia_\nRanks #1 organically for 'SEO Melbourne' and offers a one-client-per-industry exclusivity model. They provide a full suite of SEO services across more than 43 industries.\n\nWhen selecting an SEO agency, consider factors such as your business size, industry, specific needs, and budget to ensure the best fit for your objectives. ",
+                    "annotations": [
+                      {
+                        "title": "Verve Innovation",
+                        "url": "https://www.google.com/maps/search/Verve+Innovation%2C+Melbourne%2C+Australia?utm_source=openai"
+                      },
+                      {
+                        "title": "Clearwater Agency",
+                        "url": "https://www.google.com/maps/search/Clearwater+Agency%2C+Melbourne%2C+Australia?utm_source=openai"
+                      },
+                      {
+                        "title": "Impressive Digital",
+                        "url": "https://www.google.com/maps/search/Impressive+Digital%2C+Melbourne%2C+Australia?utm_source=openai"
+                      },
+                      {
+                        "title": "First Page",
+                        "url": "https://www.google.com/maps/search/First+Page%2C+Melbourne%2C+Australia?utm_source=openai"
+                      },
+                      {
+                        "title": "Digital Eagles",
+                        "url": "https://www.google.com/maps/search/Digital+Eagles%2C+Melbourne%2C+Australia?utm_source=openai"
+                      },
+                      {
+                        "title": "Prosperity Media",
+                        "url": "https://www.google.com/maps/search/Prosperity+Media%2C+Melbourne%2C+Australia?utm_source=openai"
+                      },
+                      {
+                        "title": "StudioHawk",
+                        "url": "https://www.google.com/maps/search/StudioHawk%2C+Melbourne%2C+Australia?utm_source=openai"
+                      },
+                      {
+                        "title": "SEO Melbourne",
+                        "url": "https://www.google.com/maps/search/SEO+Melbourne%2C+Melbourne%2C+Australia?utm_source=openai"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "fan_out_queries": [
+              "best SEO agencies in Melbourne"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
