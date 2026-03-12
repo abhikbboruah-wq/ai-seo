@@ -549,7 +549,11 @@ export default function SiteDetail() {
                           return (
                             <tr
                               key={prompt.id}
-                              className="border-b border-zinc-100 dark:border-zinc-800/40 bg-zinc-50/50 dark:bg-zinc-900/30"
+                              className={`border-b border-zinc-100 dark:border-zinc-800/40 transition-colors ${
+                                isRunning
+                                  ? "bg-blue-50/60 dark:bg-blue-950/20"
+                                  : "bg-zinc-50/50 dark:bg-zinc-900/30"
+                              }`}
                               data-testid={`prompt-row-${i}-${j}`}
                             >
                               <td className="pl-4 py-3">
@@ -561,13 +565,13 @@ export default function SiteDetail() {
                                   title="Run this prompt"
                                 >
                                   {isRunning
-                                    ? <Loader2 className="w-3 h-3 animate-spin" />
+                                    ? <Loader2 className="w-3 h-3 animate-spin text-blue-500" />
                                     : <Play className="w-3 h-3" />
                                   }
                                 </button>
                               </td>
                               <td className="pl-2 pr-4 py-3">
-                                <p className="text-sm text-foreground">{prompt.prompt}</p>
+                                <p className={`text-sm ${isRunning ? "text-foreground" : "text-foreground"}`}>{prompt.prompt}</p>
                                 <div className="flex items-center gap-2 mt-1">
                                   {prompt.intent && (
                                     <span className="text-xs text-muted-foreground capitalize bg-zinc-100 dark:bg-zinc-800 rounded px-1.5 py-0.5">{prompt.intent}</span>
@@ -582,7 +586,14 @@ export default function SiteDetail() {
                               <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
                               <td className="px-4 py-3 text-sm text-muted-foreground">0%</td>
                               <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
-                              <td className="px-4 py-3"></td>
+                              <td className="px-4 py-3 text-right">
+                                {isRunning && (
+                                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/40 rounded-full px-2.5 py-1">
+                                    <Loader2 className="w-3 h-3 animate-spin" />
+                                    Running…
+                                  </span>
+                                )}
+                              </td>
                             </tr>
                           );
                         })}
