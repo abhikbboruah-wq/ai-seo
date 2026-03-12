@@ -314,50 +314,61 @@ export default function SiteDetail() {
 
   function startPolling(jobId: string, promptTexts: string[], expectedCount: number) {
     if (pollingRef.current.has(jobId)) return;
+    const clearedPrompts = new Set<string>();
+
     const interval = setInterval(async () => {
       try {
         const res = await fetch(`/api/llm-results?job_id=${encodeURIComponent(jobId)}`);
         if (!res.ok) return;
         const results: LlmResult[] = await res.json();
-        if (results.length > 0) {
-          const byPrompt = new Map<string, LlmResult[]>();
-          for (const r of results) {
-            const existing = byPrompt.get(r.prompt) || [];
-            existing.push(r);
-            byPrompt.set(r.prompt, existing);
-          }
-          setLlmResultsMap(prev => {
-            const next = new Map(prev);
-            byPrompt.forEach((val, key) => {
-              const existing = next.get(key) || [];
-              const newIds = new Set(existing.map(e => e.id));
-              const merged = [...existing, ...val.filter(v => !newIds.has(v.id))];
-              next.set(key, merged);
-            });
-            return next;
+        if (results.length === 0) return;
+
+        const byPrompt = new Map<string, LlmResult[]>();
+        for (const r of results) {
+          const existing = byPrompt.get(r.prompt) || [];
+          existing.push(r);
+          byPrompt.set(r.prompt, existing);
+        }
+
+        setLlmResultsMap(prev => {
+          const next = new Map(prev);
+          byPrompt.forEach((val, key) => {
+            const existing = next.get(key) || [];
+            const existingIds = new Set(existing.map(e => e.id));
+            const merged = [...existing, ...val.filter(v => !existingIds.has(v.id))];
+            next.set(key, merged);
           });
+          return next;
+        });
 
-          const answeredPrompts = new Set(results.map(r => r.prompt));
-          const allDone = promptTexts.every(p => answeredPrompts.has(p));
-
-          if (allDone || results.length >= expectedCount) {
-            clearInterval(interval);
-            pollingRef.current.delete(jobId);
-            setRunningPrompts(prev => {
-              const n = new Set(prev);
-              promptTexts.forEach(p => {
-                const matchingPrompt = allPrompts.find(ap => ap.prompt === p);
-                if (matchingPrompt) n.delete(matchingPrompt.promptId ?? matchingPrompt.prompt);
-              });
-              return n;
-            });
-            setPendingJobs(prev => { const n = new Map(prev); n.delete(jobId); return n; });
-            setExpandedResults(prev => {
-              const n = new Set(prev);
-              promptTexts.forEach(p => n.add(p));
-              return n;
-            });
+        const newlyReady: string[] = [];
+        for (const promptText of promptTexts) {
+          if (!clearedPrompts.has(promptText) && byPrompt.has(promptText)) {
+            clearedPrompts.add(promptText);
+            newlyReady.push(promptText);
           }
+        }
+
+        if (newlyReady.length > 0) {
+          setRunningPrompts(prev => {
+            const n = new Set(prev);
+            for (const pText of newlyReady) {
+              const match = allPrompts.find(ap => ap.prompt === pText);
+              if (match) n.delete(match.promptId ?? match.prompt);
+            }
+            return n;
+          });
+          setExpandedResults(prev => {
+            const n = new Set(prev);
+            newlyReady.forEach(p => n.add(p));
+            return n;
+          });
+        }
+
+        if (results.length >= expectedCount || clearedPrompts.size >= promptTexts.length) {
+          clearInterval(interval);
+          pollingRef.current.delete(jobId);
+          setPendingJobs(prev => { const n = new Map(prev); n.delete(jobId); return n; });
         }
       } catch {
       }
