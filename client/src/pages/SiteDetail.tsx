@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { Site, PageWithPrompts, Prompt } from "@shared/schema";
+import type { Site, PageWithPrompts, Prompt, LlmResult } from "@shared/schema";
 import { SiAnthropic, SiGooglegemini, SiOpenai, SiPerplexity } from "react-icons/si";
 
 const AI_MODELS = [
@@ -184,6 +184,10 @@ export default function SiteDetail() {
   const [selectedPromptKeys, setSelectedPromptKeys] = useState<Set<string>>(new Set());
   const [modelPickerQueue, setModelPickerQueue] = useState<{ prompts: Prompt[]; topic: string } | null>(null);
   const [selectedModels, setSelectedModels] = useState<Set<ModelId>>(new Set());
+  const [pendingJobs, setPendingJobs] = useState<Map<string, { jobId: string; prompts: string[] }>>(new Map());
+  const [llmResultsMap, setLlmResultsMap] = useState<Map<string, LlmResult[]>>(new Map());
+  const [expandedResults, setExpandedResults] = useState<Set<string>>(new Set());
+  const pollingRef = useRef<Map<string, ReturnType<typeof setInterval>>>(new Map());
 
   function openModelPicker(prompts: Prompt | Prompt[], topic: string) {
     const arr = Array.isArray(prompts) ? prompts : [prompts];
@@ -302,6 +306,65 @@ export default function SiteDetail() {
     }
   }
 
+  useEffect(() => {
+    return () => {
+      pollingRef.current.forEach(interval => clearInterval(interval));
+    };
+  }, []);
+
+  function startPolling(jobId: string, promptTexts: string[], expectedCount: number) {
+    if (pollingRef.current.has(jobId)) return;
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/llm-results?job_id=${encodeURIComponent(jobId)}`);
+        if (!res.ok) return;
+        const results: LlmResult[] = await res.json();
+        if (results.length > 0) {
+          const byPrompt = new Map<string, LlmResult[]>();
+          for (const r of results) {
+            const existing = byPrompt.get(r.prompt) || [];
+            existing.push(r);
+            byPrompt.set(r.prompt, existing);
+          }
+          setLlmResultsMap(prev => {
+            const next = new Map(prev);
+            byPrompt.forEach((val, key) => {
+              const existing = next.get(key) || [];
+              const newIds = new Set(existing.map(e => e.id));
+              const merged = [...existing, ...val.filter(v => !newIds.has(v.id))];
+              next.set(key, merged);
+            });
+            return next;
+          });
+
+          const answeredPrompts = new Set(results.map(r => r.prompt));
+          const allDone = promptTexts.every(p => answeredPrompts.has(p));
+
+          if (allDone || results.length >= expectedCount) {
+            clearInterval(interval);
+            pollingRef.current.delete(jobId);
+            setRunningPrompts(prev => {
+              const n = new Set(prev);
+              promptTexts.forEach(p => {
+                const matchingPrompt = allPrompts.find(ap => ap.prompt === p);
+                if (matchingPrompt) n.delete(matchingPrompt.promptId ?? matchingPrompt.prompt);
+              });
+              return n;
+            });
+            setPendingJobs(prev => { const n = new Map(prev); n.delete(jobId); return n; });
+            setExpandedResults(prev => {
+              const n = new Set(prev);
+              promptTexts.forEach(p => n.add(p));
+              return n;
+            });
+          }
+        }
+      } catch {
+      }
+    }, 3000);
+    pollingRef.current.set(jobId, interval);
+  }
+
   async function runPromptsWithModels(prompts: Prompt[], models: Set<ModelId>) {
     const keys = prompts.map(p => p.promptId ?? p.prompt);
     setRunningPrompts(prev => { const n = new Set(prev); keys.forEach(k => n.add(k)); return n; });
@@ -309,6 +372,7 @@ export default function SiteDetail() {
       const allSelected = models.size === AI_MODELS.length;
       const modelList = allSelected ? ["all"] : Array.from(models);
       const job_id = crypto.randomUUID();
+      const promptTexts = prompts.map(p => p.prompt);
       const payload = modelList.flatMap(llm =>
         prompts.map(p => ({ llm, prompt: p.prompt, job_id, countryCode: site?.country ?? null }))
       );
@@ -319,14 +383,30 @@ export default function SiteDetail() {
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      const expectedCount = allSelected ? promptTexts.length * AI_MODELS.length : promptTexts.length * modelList.length;
+      setPendingJobs(prev => {
+        const n = new Map(prev);
+        n.set(job_id, { jobId: job_id, prompts: promptTexts });
+        return n;
+      });
+      startPolling(job_id, promptTexts, expectedCount);
+
       toast({
         title: `${prompts.length} prompt${prompts.length > 1 ? "s" : ""} sent`,
-        description: `Running on ${allSelected ? "all models" : Array.from(models).join(", ")}`,
+        description: `Running on ${allSelected ? "all models" : Array.from(models).join(", ")}. Results will appear shortly…`,
       });
     } catch (err: any) {
       toast({ title: "Failed to run prompts", description: err?.message, variant: "destructive" });
-    } finally {
       setRunningPrompts(prev => { const n = new Set(prev); keys.forEach(k => n.delete(k)); return n; });
+    }
+  }
+
+  function stopPollingForJob(jobId: string) {
+    const interval = pollingRef.current.get(jobId);
+    if (interval) {
+      clearInterval(interval);
+      pollingRef.current.delete(jobId);
     }
   }
 
@@ -597,8 +677,8 @@ export default function SiteDetail() {
                           const isRunning = runningPrompts.has(promptKey);
                           const isChecked = selectedPromptKeys.has(promptKey);
                           return (
+                            <Fragment key={prompt.id}>
                             <tr
-                              key={prompt.id}
                               className={`border-b border-zinc-100 dark:border-zinc-800/40 transition-colors ${
                                 isRunning
                                   ? "bg-blue-50/60 dark:bg-blue-950/20"
@@ -651,11 +731,84 @@ export default function SiteDetail() {
                                 {isRunning && (
                                   <span className="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/40 rounded-full px-2.5 py-1">
                                     <Loader2 className="w-3 h-3 animate-spin" />
-                                    Running…
+                                    Processing…
                                   </span>
+                                )}
+                                {!isRunning && llmResultsMap.has(prompt.prompt) && (
+                                  <button
+                                    onClick={() => setExpandedResults(prev => {
+                                      const n = new Set(prev);
+                                      n.has(prompt.prompt) ? n.delete(prompt.prompt) : n.add(prompt.prompt);
+                                      return n;
+                                    })}
+                                    className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 rounded-full px-2.5 py-1 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
+                                    data-testid={`toggle-results-${i}-${j}`}
+                                  >
+                                    <Check className="w-3 h-3" />
+                                    {llmResultsMap.get(prompt.prompt)!.length} result{llmResultsMap.get(prompt.prompt)!.length > 1 ? "s" : ""}
+                                    <ChevronRight className={`w-3 h-3 transition-transform ${expandedResults.has(prompt.prompt) ? "rotate-90" : ""}`} />
+                                  </button>
                                 )}
                               </td>
                             </tr>
+                            {expandedResults.has(prompt.prompt) && llmResultsMap.has(prompt.prompt) && (
+                              <tr data-testid={`results-panel-${i}-${j}`}>
+                                <td colSpan={9} className="p-0">
+                                  <div className="mx-4 mb-3 mt-1 space-y-3">
+                                    {llmResultsMap.get(prompt.prompt)!.map((result) => {
+                                      const modelDef = AI_MODELS.find(m => m.id === result.llm);
+                                      const ModelIcon = modelDef?.Icon;
+                                      const annotationsList = Array.isArray(result.annotations) ? result.annotations as { title: string; url: string }[] : [];
+                                      return (
+                                        <div
+                                          key={result.id}
+                                          className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden"
+                                          data-testid={`result-card-${result.id}`}
+                                        >
+                                          <div className="flex items-center gap-2 px-4 py-2.5 border-b border-zinc-100 dark:border-zinc-800/60 bg-zinc-50/50 dark:bg-zinc-900/30">
+                                            {ModelIcon && <ModelIcon style={{ color: modelDef?.color }} className="w-4 h-4" />}
+                                            <span className="text-sm font-medium text-foreground">{modelDef?.label ?? result.llm}</span>
+                                            {result.modelName && (
+                                              <span className="text-xs text-muted-foreground font-mono">{result.modelName}</span>
+                                            )}
+                                            <div className="flex-1" />
+                                            {result.inputTokens != null && (
+                                              <span className="text-xs text-muted-foreground">{result.inputTokens?.toLocaleString()} in / {result.outputTokens?.toLocaleString()} out</span>
+                                            )}
+                                          </div>
+                                          <div className="px-4 py-3">
+                                            <div className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
+                                              {result.responseText}
+                                            </div>
+                                            {annotationsList.length > 0 && (
+                                              <div className="mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-800/60">
+                                                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Citations</p>
+                                                <div className="flex flex-wrap gap-2">
+                                                  {annotationsList.map((a, ai) => (
+                                                    <a
+                                                      key={ai}
+                                                      href={a.url}
+                                                      target="_blank"
+                                                      rel="noopener noreferrer"
+                                                      className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline bg-blue-50 dark:bg-blue-900/20 rounded-full px-2.5 py-1"
+                                                      data-testid={`citation-link-${result.id}-${ai}`}
+                                                    >
+                                                      <ExternalLink className="w-3 h-3" />
+                                                      {a.title}
+                                                    </a>
+                                                  ))}
+                                                </div>
+                                              </div>
+                                            )}
+                                          </div>
+                                        </div>
+                                      );
+                                    })}
+                                  </div>
+                                </td>
+                              </tr>
+                            )}
+                            </Fragment>
                           );
                         })}
                       </Fragment>

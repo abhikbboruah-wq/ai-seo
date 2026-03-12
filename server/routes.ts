@@ -322,6 +322,82 @@ export async function registerRoutes(
     res.json(site);
   });
 
+  // POST receive LLM results from n8n callback
+  app.post('/api/llm-results', async (req, res) => {
+    try {
+      const body = req.body;
+      if (!body || (Array.isArray(body) && body.length === 0)) {
+        return res.status(400).json({ message: 'Empty body' });
+      }
+
+      const items = Array.isArray(body) ? body : [body];
+      const saved: any[] = [];
+
+      for (const item of items) {
+        let jobId = item.job_id ?? item.jobId ?? '';
+        let llm = item.llm ?? '';
+        let prompt = item.prompt ?? item.user_prompt ?? '';
+        let responseText = item.response_text ?? '';
+        let annotations: any[] = item.annotations ?? [];
+        let fanOutQueries: string[] = item.fan_out_queries ?? [];
+        let modelName = item.model_name ?? '';
+        let inputTokens = item.input_tokens ?? 0;
+        let outputTokens = item.output_tokens ?? 0;
+
+        if (item.tasks && Array.isArray(item.tasks) && item.tasks.length > 0) {
+          const task = item.tasks[0];
+          if (task?.data?.user_prompt && !prompt) {
+            prompt = task.data.user_prompt;
+          }
+          const result = task?.result?.[0];
+          if (result) {
+            modelName = modelName || result.model_name || '';
+            inputTokens = inputTokens || result.input_tokens || 0;
+            outputTokens = outputTokens || result.output_tokens || 0;
+            fanOutQueries = fanOutQueries.length > 0 ? fanOutQueries : (result.fan_out_queries ?? []);
+            const section = result?.items?.[0]?.sections?.[0];
+            if (section) {
+              responseText = responseText || section.text || '';
+              annotations = annotations.length > 0 ? annotations : (section.annotations ?? []);
+            }
+          }
+        }
+
+        if (!jobId || !llm || !prompt) {
+          console.warn('[llm-results] skipping item missing job_id/llm/prompt:', JSON.stringify(item).slice(0, 200));
+          continue;
+        }
+
+        const record = await storage.saveLlmResult({
+          jobId,
+          prompt,
+          llm,
+          modelName: modelName || null,
+          responseText: responseText || null,
+          annotations: annotations.length > 0 ? annotations : null,
+          fanOutQueries: fanOutQueries.length > 0 ? fanOutQueries : null,
+          inputTokens: inputTokens || null,
+          outputTokens: outputTokens || null,
+        });
+        saved.push(record);
+        console.log(`[llm-results] saved result for job=${jobId} llm=${llm} prompt="${prompt.slice(0, 60)}"`);
+      }
+
+      return res.status(200).json({ success: true, saved: saved.length });
+    } catch (err) {
+      console.error('[llm-results] error:', err);
+      return res.status(500).json({ message: err instanceof Error ? err.message : 'Internal server error' });
+    }
+  });
+
+  // GET LLM results by job_id (polling endpoint)
+  app.get('/api/llm-results', async (req, res) => {
+    const jobId = req.query.job_id as string;
+    if (!jobId) return res.status(400).json({ message: 'job_id query param is required' });
+    const results = await storage.getLlmResultsByJobId(jobId);
+    res.json(results);
+  });
+
   // DELETE a site by id
   app.delete('/api/sites/:id', async (req, res) => {
     const id = Number(req.params.id);

@@ -1,4 +1,4 @@
-import { pgTable, text, serial, real, timestamp, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, real, timestamp, integer, jsonb } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -37,6 +37,24 @@ export const sites = pgTable("sites", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
+export const llmResults = pgTable("llm_results", {
+  id: serial("id").primaryKey(),
+  jobId: text("job_id").notNull(),
+  prompt: text("prompt").notNull(),
+  llm: text("llm").notNull(),
+  modelName: text("model_name"),
+  responseText: text("response_text"),
+  annotations: jsonb("annotations"),
+  fanOutQueries: text("fan_out_queries").array(),
+  inputTokens: integer("input_tokens"),
+  outputTokens: integer("output_tokens"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertLlmResultSchema = createInsertSchema(llmResults).omit({ id: true, createdAt: true });
+export type LlmResult = typeof llmResults.$inferSelect;
+export type InsertLlmResult = z.infer<typeof insertLlmResultSchema>;
 
 export const insertSiteSchema = createInsertSchema(sites).omit({ id: true, createdAt: true, updatedAt: true });
 export type Site = typeof sites.$inferSelect;

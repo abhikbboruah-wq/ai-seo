@@ -1,8 +1,8 @@
 import { db } from "./db";
 import {
-  pages, prompts, sites,
+  pages, prompts, sites, llmResults,
   type Page, type Prompt, type PageWithPrompts, type UpsertPageWithPrompt,
-  type Site, type SaveSeedUrls,
+  type Site, type SaveSeedUrls, type LlmResult, type InsertLlmResult,
 } from "@shared/schema";
 import { eq } from "drizzle-orm";
 
@@ -21,6 +21,8 @@ export interface IStorage {
   batchSaveSeedUrls(records: SaveSeedUrls[]): Promise<{ saved: number; domains: string[] }>;
   updateSiteSettings(id: number, settings: { country?: string }): Promise<Site>;
   deleteSite(id: number): Promise<void>;
+  saveLlmResult(data: InsertLlmResult): Promise<LlmResult>;
+  getLlmResultsByJobId(jobId: string): Promise<LlmResult[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -188,6 +190,15 @@ export class DatabaseStorage implements IStorage {
 
   async deleteSite(id: number): Promise<void> {
     await db.delete(sites).where(eq(sites.id, id));
+  }
+
+  async saveLlmResult(data: InsertLlmResult): Promise<LlmResult> {
+    const [result] = await db.insert(llmResults).values(data).returning();
+    return result;
+  }
+
+  async getLlmResultsByJobId(jobId: string): Promise<LlmResult[]> {
+    return await db.select().from(llmResults).where(eq(llmResults.jobId, jobId));
   }
 }
 
