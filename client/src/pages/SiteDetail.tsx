@@ -18,7 +18,7 @@ import { SiAnthropic, SiGooglegemini, SiOpenai, SiPerplexity } from "react-icons
 const AI_MODELS = [
   { id: "claude",    label: "Claude",    Icon: SiAnthropic,    color: "#D97757" },
   { id: "gemini",    label: "Gemini",    Icon: SiGooglegemini, color: "#4285F4" },
-  { id: "chatgpt",   label: "ChatGPT",   Icon: SiOpenai,       color: "#10A37F" },
+  { id: "chatGPT",   label: "ChatGPT",   Icon: SiOpenai,       color: "#10A37F" },
   { id: "perplexity",label: "Perplexity",Icon: SiPerplexity,   color: "#20808D" },
 ] as const;
 
