@@ -288,7 +288,7 @@ export default function SiteDetail() {
         ? [{ llm: "all", prompt: prompt.prompt }]
         : Array.from(models).map(m => ({ llm: m, prompt: prompt.prompt }));
 
-      const res = await fetch("https://n8n-dev.toolsforscale.com/webhook-test/fetch-llm-response", {
+      const res = await fetch("https://n8n-dev.toolsforscale.com/webhook/fetch-llm-response", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
