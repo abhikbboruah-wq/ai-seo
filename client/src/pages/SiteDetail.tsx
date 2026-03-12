@@ -308,8 +308,9 @@ export default function SiteDetail() {
     try {
       const allSelected = models.size === AI_MODELS.length;
       const modelList = allSelected ? ["all"] : Array.from(models);
+      const job_id = crypto.randomUUID();
       const payload = modelList.flatMap(llm =>
-        prompts.map(p => ({ llm, prompt: p.prompt }))
+        prompts.map(p => ({ llm, prompt: p.prompt, job_id, countryCode: site?.country ?? null }))
       );
 
       const res = await fetch("https://n8n-dev.toolsforscale.com/webhook/fetch-llm-response", {
