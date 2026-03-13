@@ -62,16 +62,17 @@ function HighlightedText({ text, brand }: { text: string; brand: string }) {
   );
 }
 
-function getBrandMentionInfo(text: string | null, brand: string): { mentioned: boolean; position: string } {
-  if (!text || !brand) return { mentioned: false, position: "Not mentioned" };
+function getBrandMentionInfo(text: string | null, brand: string, siteDomain: string): { mentioned: boolean; position: string } {
+  if (!text) return { mentioned: false, position: "Not mentioned" };
   const lower = text.toLowerCase();
+  const domainClean = siteDomain.replace(/^www\./, "").toLowerCase();
   const brandLower = brand.toLowerCase();
-  const idx = lower.indexOf(brandLower);
+  let idx = lower.indexOf(brandLower);
+  if (idx === -1) idx = lower.indexOf(domainClean);
   if (idx === -1) return { mentioned: false, position: "Not mentioned" };
   const textBefore = text.slice(0, idx);
   const sentencesBefore = textBefore.split(/[.!?]\s+/).filter(Boolean).length;
   if (sentencesBefore <= 2) return { mentioned: true, position: "mentioned 1st" };
-  if (sentencesBefore <= 5) return { mentioned: true, position: "mentioned early" };
   return { mentioned: true, position: "mentioned" };
 }
 
@@ -91,8 +92,8 @@ function ExecutionDetailView({ result, brand, siteDomain, country, onBack, onClo
   const annotations = Array.isArray(result.annotations) ? result.annotations as { title: string; url: string }[] : [];
   const uniqueAnnotations = annotations.filter((a, i, arr) => arr.findIndex(x => extractDomain(x.url) === extractDomain(a.url)) === i);
   const fanOutQueries = Array.isArray(result.fanOutQueries) ? result.fanOutQueries : [];
-  const mentionInfo = getBrandMentionInfo(result.responseText, brand);
-  const brandIsCited = annotations.some(a => extractDomain(a.url).includes(siteDomain.replace(/^www\./, "")));
+  const mentionInfo = getBrandMentionInfo(result.responseText, brand, siteDomain);
+  const brandMentioned = mentionInfo.mentioned;
 
   function handleExport() {
     const blob = new Blob([JSON.stringify(result, null, 2)], { type: "application/json" });
@@ -133,7 +134,7 @@ function ExecutionDetailView({ result, brand, siteDomain, country, onBack, onClo
           </div>
         </div>
         <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">Prompt Execution</p>
-        <h2 className="text-lg font-semibold text-foreground leading-snug" data-testid="execution-prompt-text">{result.prompt}</h2>
+        <h1 className="text-lg font-semibold text-foreground leading-snug" data-testid="execution-prompt-text">{result.prompt}</h1>
       </div>
 
       <div className="flex-1 overflow-y-auto">
@@ -175,13 +176,11 @@ function ExecutionDetailView({ result, brand, siteDomain, country, onBack, onClo
           <div className="flex items-center gap-2 text-sm flex-wrap">
             <span className="text-muted-foreground">Mentions</span>
             <span className={`inline-flex items-center gap-1.5 text-xs font-medium rounded-full px-3 py-1 border ${
-              brandIsCited
+              brandMentioned
                 ? "bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
-                : mentionInfo.mentioned
-                  ? "bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300"
-                  : "bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-500"
+                : "bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-500"
             }`} data-testid="mention-brand-badge">
-              {brandIsCited && <Check className="w-3 h-3" />}
+              {brandMentioned && <Check className="w-3 h-3" />}
               {brand}
             </span>
             {uniqueAnnotations.map((a, i) => {
@@ -260,6 +259,7 @@ function ExecutionDetailView({ result, brand, siteDomain, country, onBack, onClo
                           <p className="text-sm font-medium text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 line-clamp-2">
                             {a.title}
                           </p>
+                          <p className="text-xs text-muted-foreground mt-1 truncate">{a.url}</p>
                         </a>
                       );
                     })}
