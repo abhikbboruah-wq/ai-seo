@@ -15,6 +15,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Site, PageWithPrompts, Prompt, LlmResult } from "@shared/schema";
 import { SiAnthropic, SiGooglegemini, SiOpenai, SiPerplexity } from "react-icons/si";
 import PromptDetailPanel from "@/components/PromptDetailPanel";
+import { getBrandName, computeMetrics, formatMetricNum, formatMetricPct } from "@/lib/brandUtils";
 
 const AI_MODELS = [
   { id: "claude",    label: "Claude",    Icon: SiAnthropic,    color: "#D97757" },
@@ -743,11 +744,20 @@ export default function SiteDetail() {
                             <p className="text-sm font-medium text-foreground">{topic}</p>
                             <p className="text-xs text-muted-foreground mt-0.5">{prompts.length} prompts</p>
                           </td>
-                          <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
-                          <td className="px-4 py-3 text-sm text-muted-foreground">0%</td>
-                          <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
-                          <td className="px-4 py-3 text-sm text-muted-foreground">0%</td>
-                          <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
+                          {(() => {
+                            const allResults = prompts.flatMap(p => llmResultsMap.get(p.prompt) ?? []);
+                            const brand = getBrandName(site?.domain ?? "");
+                            const m = computeMetrics(allResults, brand, site?.domain ?? "");
+                            return (
+                              <>
+                                <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`topic-vis-rank-${i}`}>{formatMetricNum(m.visibilityRank)}</td>
+                                <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`topic-vis-score-${i}`}>{formatMetricPct(m.visibilityScore)}</td>
+                                <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`topic-avg-pos-${i}`}>{formatMetricNum(m.avgPosition)}</td>
+                                <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`topic-cit-share-${i}`}>{formatMetricPct(m.citationShare)}</td>
+                                <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`topic-cit-rank-${i}`}>{formatMetricNum(m.citationRank)}</td>
+                              </>
+                            );
+                          })()}
                           <td className="px-4 py-3 text-right">
                             <div className="flex items-center justify-end gap-3">
                               <button
@@ -821,11 +831,20 @@ export default function SiteDetail() {
                                   )}
                                 </div>
                               </td>
-                              <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
-                              <td className="px-4 py-3 text-sm text-muted-foreground">0%</td>
-                              <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
-                              <td className="px-4 py-3 text-sm text-muted-foreground">0%</td>
-                              <td className="px-4 py-3 text-sm text-muted-foreground">--</td>
+                              {(() => {
+                                const promptResults = llmResultsMap.get(prompt.prompt) ?? [];
+                                const brand = getBrandName(site?.domain ?? "");
+                                const m = computeMetrics(promptResults, brand, site?.domain ?? "");
+                                return (
+                                  <>
+                                    <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`prompt-vis-rank-${i}-${j}`}>{formatMetricNum(m.visibilityRank)}</td>
+                                    <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`prompt-vis-score-${i}-${j}`}>{formatMetricPct(m.visibilityScore)}</td>
+                                    <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`prompt-avg-pos-${i}-${j}`}>{formatMetricNum(m.avgPosition)}</td>
+                                    <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`prompt-cit-share-${i}-${j}`}>{formatMetricPct(m.citationShare)}</td>
+                                    <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`prompt-cit-rank-${i}-${j}`}>{formatMetricNum(m.citationRank)}</td>
+                                  </>
+                                );
+                              })()}
                               <td className="px-4 py-3 text-right">
                                 {isRunning && (
                                   <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/40 rounded-full pl-2.5 pr-1 py-1">

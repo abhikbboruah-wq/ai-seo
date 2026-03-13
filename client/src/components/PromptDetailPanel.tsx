@@ -9,6 +9,7 @@ import {
   BarChart, Bar, Cell, Legend,
 } from "recharts";
 import type { LlmResult } from "@shared/schema";
+import { extractDomain, getBrandName, buildFlexiblePattern, getBrandMentionInfo } from "@/lib/brandUtils";
 
 const AI_MODELS = [
   { id: "chatGPT", label: "ChatGPT", Icon: SiOpenai, color: "#10A37F" },
@@ -27,18 +28,6 @@ function formatDate(d: string | Date | null) {
   return date.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
 }
 
-function extractDomain(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
-}
-
-function getBrandName(domain: string): string {
-  return domain.replace(/^www\./, "").replace(/\.(com|com\.au|net|org|io|co)(\..+)?$/, "").replace(/[-_]/g, " ");
-}
-
 const COUNTRY_FLAGS: Record<string, string> = {
   AU: "🇦🇺", US: "🇺🇸", GB: "🇬🇧", CA: "🇨🇦", NZ: "🇳🇿", IN: "🇮🇳", SG: "🇸🇬", DE: "🇩🇪", FR: "🇫🇷",
 };
@@ -46,14 +35,6 @@ const COUNTRY_NAMES: Record<string, string> = {
   AU: "Australia", US: "United States", GB: "United Kingdom", CA: "Canada", NZ: "New Zealand",
   IN: "India", SG: "Singapore", DE: "Germany", FR: "France",
 };
-
-function buildFlexiblePattern(term: string): string {
-  // Allow optional whitespace at digit↔letter boundaries (e.g. "23digital" → "23\s*digital")
-  const segments = term.match(/[0-9]+|[^0-9]+/g) ?? [term];
-  return segments
-    .map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    .join("\\s*");
-}
 
 function highlightBrandInMarkdown(text: string, brand: string, siteDomain: string): string {
   if (!text) return text;
@@ -67,25 +48,6 @@ function highlightBrandInMarkdown(text: string, brand: string, siteDomain: strin
     );
   }
   return result;
-}
-
-function getBrandMentionInfo(text: string | null, brand: string, siteDomain: string): { mentioned: boolean; position: string } {
-  if (!text) return { mentioned: false, position: "Not mentioned" };
-  const domainClean = siteDomain.replace(/^www\./, "");
-  const terms = [brand, domainClean].filter(Boolean);
-  let idx = -1;
-  for (const term of terms) {
-    const pattern = buildFlexiblePattern(term);
-    const m = text.match(new RegExp(pattern, "i"));
-    if (m && m.index !== undefined) {
-      idx = idx === -1 ? m.index : Math.min(idx, m.index);
-    }
-  }
-  if (idx === -1) return { mentioned: false, position: "Not mentioned" };
-  const textBefore = text.slice(0, idx);
-  const sentencesBefore = textBefore.split(/[.!?]\s+/).filter(Boolean).length;
-  if (sentencesBefore <= 2) return { mentioned: true, position: "mentioned 1st" };
-  return { mentioned: true, position: "mentioned" };
 }
 
 interface ExecutionDetailViewProps {
