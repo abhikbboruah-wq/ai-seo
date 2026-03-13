@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import ReactMarkdown from "react-markdown";
+import rehypeRaw from "rehype-raw";
 import { motion } from "framer-motion";
 import { X, ExternalLink, Check, Minus, Loader2, ChevronDown, ChevronRight, Download, ArrowLeft, Search } from "lucide-react";
 import { SiAnthropic, SiGooglegemini, SiOpenai, SiPerplexity } from "react-icons/si";
@@ -46,21 +47,18 @@ const COUNTRY_NAMES: Record<string, string> = {
   IN: "India", SG: "Singapore", DE: "Germany", FR: "France",
 };
 
-function HighlightedText({ text, brand }: { text: string; brand: string }) {
-  if (!brand || !text) return <>{text}</>;
-  const escaped = brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const parts = text.split(new RegExp(`(${escaped})`, "gi"));
-  return (
-    <>
-      {parts.map((part, i) =>
-        part.toLowerCase() === brand.toLowerCase() ? (
-          <mark key={i} className="bg-yellow-200 dark:bg-yellow-700/60 rounded px-0.5">{part}</mark>
-        ) : (
-          <span key={i}>{part}</span>
-        )
-      )}
-    </>
-  );
+function highlightBrandInMarkdown(text: string, brand: string, siteDomain: string): string {
+  if (!text) return text;
+  const terms = [brand, siteDomain.replace(/^www\./, "")].filter(Boolean);
+  let result = text;
+  for (const term of terms) {
+    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    result = result.replace(
+      new RegExp(`(${escaped})`, "gi"),
+      '<mark class="bg-yellow-200 dark:bg-yellow-700/60 rounded px-0.5">$1</mark>'
+    );
+  }
+  return result;
 }
 
 function getBrandMentionInfo(text: string | null, brand: string, siteDomain: string): { mentioned: boolean; position: string } {
@@ -217,7 +215,9 @@ function ExecutionDetailView({ result, brand, siteDomain, country, onBack, onClo
             {responseOpen && (
               <div className="prose prose-sm dark:prose-invert max-w-none" data-testid="execution-response-text">
                 {result.responseText ? (
-                  <ReactMarkdown>{result.responseText}</ReactMarkdown>
+                  <ReactMarkdown rehypePlugins={[rehypeRaw]}>
+                    {highlightBrandInMarkdown(result.responseText, brand, siteDomain)}
+                  </ReactMarkdown>
                 ) : (
                   <p className="text-muted-foreground italic">No response text available</p>
                 )}
