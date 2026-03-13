@@ -47,12 +47,12 @@ const COUNTRY_NAMES: Record<string, string> = {
 
 function HighlightedText({ text, brand }: { text: string; brand: string }) {
   if (!brand || !text) return <>{text}</>;
-  const regex = new RegExp(`(${brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
-  const parts = text.split(regex);
+  const escaped = brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const parts = text.split(new RegExp(`(${escaped})`, "gi"));
   return (
     <>
       {parts.map((part, i) =>
-        regex.test(part) ? (
+        part.toLowerCase() === brand.toLowerCase() ? (
           <mark key={i} className="bg-yellow-200 dark:bg-yellow-700/60 rounded px-0.5">{part}</mark>
         ) : (
           <span key={i}>{part}</span>
