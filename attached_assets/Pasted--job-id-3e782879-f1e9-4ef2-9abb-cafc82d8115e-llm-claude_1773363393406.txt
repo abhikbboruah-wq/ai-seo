@@ -1,0 +1,80 @@
+[
+  {
+    "job_id": "3e782879-f1e9-4ef2-9abb-cafc82d8115e",
+    "llm": "claude",
+    "prompt": "how to recover from a Penguin 3.0 penalty on my website",
+    "model_name": "claude-opus-4-20250514",
+    "input_tokens": 16660,
+    "output_tokens": 990,
+    "response_text": "I'll search for information about recovering from a Google Penguin 3.0 penalty to help you with your website.Based on my search results, here's a comprehensive guide on how to recover from a Google Penguin 3.0 penalty:\n\n## Understanding Penguin 3.0\n\nGoogle Penguin penalizes websites that are attempting to manipulate Google's search results by building low-quality backlinks and over optimizing anchor texts. Penguin 3.0 was released on October 17, 2014 and was a gradual rollout that affected less than 1% of search queries.\n\n## Key Recovery Steps\n\n### 1. **Conduct a Comprehensive Link Audit**\n\nThe recovery process typically involves a thorough website audit to identify the root cause of the penalty. This includes a deep dive into your backlink profile, analyzing the quality and source of incoming links.\n\nYou'll need to:\n- Export all backlinks from tools like Google Search Console, Ahrefs, Majestic SEO, or Moz\n- Look at low-quality backlinks and your website's anchor text distribution\n- Identify toxic links from:\n  - Blog comment spam, exact anchor text matching, forum spam, link automation\n  - Low quality directories, paid links, sitewide links\n\n### 2. **Remove or Disavow Harmful Links**\n\nThere are two main approaches:\n\n**Manual Removal:**\n- Outreach to the offending websites manually and kindly request that they remove your link\n- Email content managers and ask them if it's possible to change anchor text for links\n\n**Using Google's Disavow Tool:**\n- Manually removing spammy links or disavowing offending links through Google's Disavow Tool is one of the most fundamental ways to recover from a link-based penalty\n- Google recommends that all websites proceed with caution when using the Disavow tool. Incorrect usage may include your website to lose its rankings.\n\n### 3. **Fix Anchor Text Over-Optimization**\n\nDiluting the anchor texts is crucial. If keywords were used more than 50% of the time, making everything look unnatural, especially if they were not brand keywords, you need to diversify your anchor text profile.\n\n### 4. **Important Considerations for Penguin 3.0**\n\nSites responding to Penguin 3.0 with a backlink cleanse won't notice any results until a future iteration of Penguin. This is because:\n- You'll have to wait 6 months to 2 years to recover from Penguin-related penalties\n- Google Penguin is an algorithmic update, meaning you will have to wait until it is run to see if changes you have made help you recover from it\n\n### 5. **Build Quality Links Post-Cleanup**\n\nAny links you have removed probably once benefitte",
+    "annotations": [
+      {
+        "title": "How I Recovered From A Google Penguin Penalty - SEOptimer",
+        "url": "https://www.seoptimer.com/blog/recover-google-penguin-penalty/"
+      },
+      {
+        "title": "How to Overcome a Google Penguin Penalty | Infographic | Opace",
+        "url": "https://opace.agency/blog/overcome-google-penguin-penalty"
+      },
+      {
+        "title": "Google Penguin Penalty Recovery Service Company | 1Solutions",
+        "url": "https://1solutions.biz/penguin-recovery-service/"
+      },
+      {
+        "title": "How I Recovered From A Google Penguin Penalty - SEOptimer",
+        "url": "https://www.seoptimer.com/blog/recover-google-penguin-penalty/"
+      },
+      {
+        "title": "How to Overcome a Google Penguin Penalty | Infographic | Opace",
+        "url": "https://opace.agency/blog/overcome-google-penguin-penalty"
+      },
+      {
+        "title": "How to Overcome a Google Penguin Penalty | Infographic | Opace",
+        "url": "https://opace.agency/blog/overcome-google-penguin-penalty"
+      },
+      {
+        "title": "Google Penguin: The Complete Guide to Penguin - Red Search",
+        "url": "https://www.redsearch.com.au/resources/google-penguin/"
+      },
+      {
+        "title": "How I Recovered From A Google Penguin Penalty - SEOptimer",
+        "url": "https://www.seoptimer.com/blog/recover-google-penguin-penalty/"
+      },
+      {
+        "title": "Google Penguin: The Complete Guide to Penguin - Red Search",
+        "url": "https://www.redsearch.com.au/resources/google-penguin/"
+      },
+      {
+        "title": "Google Penguin: The Complete Guide to Penguin - Red Search",
+        "url": "https://www.redsearch.com.au/resources/google-penguin/"
+      },
+      {
+        "title": "How I Recovered From A Google Penguin Penalty - SEOptimer",
+        "url": "https://www.seoptimer.com/blog/recover-google-penguin-penalty/"
+      },
+      {
+        "title": "How I Recovered From A Google Penguin Penalty - SEOptimer",
+        "url": "https://www.seoptimer.com/blog/recover-google-penguin-penalty/"
+      },
+      {
+        "title": "How to Overcome a Google Penguin Penalty | Infographic | Opace",
+        "url": "https://opace.agency/blog/overcome-google-penguin-penalty"
+      },
+      {
+        "title": "Google Penguin: The Complete Guide to Penguin - Red Search",
+        "url": "https://www.redsearch.com.au/resources/google-penguin/"
+      },
+      {
+        "title": "How To Recover From A Google Penalty (Penguin Penalty) | OMD",
+        "url": "https://onlinemarketingfordoctors.com/how-to-recover-from-google-penalty/"
+      },
+      {
+        "title": "How to Overcome a Google Penguin Penalty | Infographic | Opace",
+        "url": "https://opace.agency/blog/overcome-google-penguin-penalty"
+      }
+    ],
+    "fan_out_queries": [
+      "recover from Penguin 3.0 penalty"
+    ]
+  }
+]
