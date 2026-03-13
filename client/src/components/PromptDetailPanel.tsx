@@ -47,14 +47,22 @@ const COUNTRY_NAMES: Record<string, string> = {
   IN: "India", SG: "Singapore", DE: "Germany", FR: "France",
 };
 
+function buildFlexiblePattern(term: string): string {
+  // Allow optional whitespace at digit↔letter boundaries (e.g. "23digital" → "23\s*digital")
+  const segments = term.match(/[0-9]+|[^0-9]+/g) ?? [term];
+  return segments
+    .map(s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("\\s*");
+}
+
 function highlightBrandInMarkdown(text: string, brand: string, siteDomain: string): string {
   if (!text) return text;
   const terms = [brand, siteDomain.replace(/^www\./, "")].filter(Boolean);
   let result = text;
   for (const term of terms) {
-    const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const pattern = buildFlexiblePattern(term);
     result = result.replace(
-      new RegExp(`(${escaped})`, "gi"),
+      new RegExp(`(${pattern})`, "gi"),
       '<mark class="bg-yellow-200 dark:bg-yellow-700/60 rounded px-0.5">$1</mark>'
     );
   }
@@ -63,11 +71,16 @@ function highlightBrandInMarkdown(text: string, brand: string, siteDomain: strin
 
 function getBrandMentionInfo(text: string | null, brand: string, siteDomain: string): { mentioned: boolean; position: string } {
   if (!text) return { mentioned: false, position: "Not mentioned" };
-  const lower = text.toLowerCase();
-  const domainClean = siteDomain.replace(/^www\./, "").toLowerCase();
-  const brandLower = brand.toLowerCase();
-  let idx = lower.indexOf(brandLower);
-  if (idx === -1) idx = lower.indexOf(domainClean);
+  const domainClean = siteDomain.replace(/^www\./, "");
+  const terms = [brand, domainClean].filter(Boolean);
+  let idx = -1;
+  for (const term of terms) {
+    const pattern = buildFlexiblePattern(term);
+    const m = text.match(new RegExp(pattern, "i"));
+    if (m && m.index !== undefined) {
+      idx = idx === -1 ? m.index : Math.min(idx, m.index);
+    }
+  }
   if (idx === -1) return { mentioned: false, position: "Not mentioned" };
   const textBefore = text.slice(0, idx);
   const sentencesBefore = textBefore.split(/[.!?]\s+/).filter(Boolean).length;
