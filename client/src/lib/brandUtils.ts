@@ -151,6 +151,30 @@ export function computeMetrics(results: LlmResult[], brand: string, siteDomain: 
   return { visibilityScore, avgPosition, citationShare, citationRank, visibilityRank };
 }
 
+export interface AnnotationDomain {
+  domain: string;
+  faviconUrl: string;
+  initial: string;
+}
+
+export function getUniqueAnnotationDomains(annotations: unknown): AnnotationDomain[] {
+  const anns = Array.isArray(annotations) ? annotations as Array<{ url?: string }> : [];
+  const seen = new Set<string>();
+  const result: AnnotationDomain[] = [];
+  for (const a of anns) {
+    if (!a.url) continue;
+    const domain = extractDomain(a.url).toLowerCase();
+    if (seen.has(domain)) continue;
+    seen.add(domain);
+    result.push({
+      domain,
+      faviconUrl: `https://www.google.com/s2/favicons?domain=${domain}&sz=32`,
+      initial: domain.charAt(0).toUpperCase(),
+    });
+  }
+  return result;
+}
+
 export function formatMetricNum(val: number | null): string {
   if (val === null) return "--";
   return Number.isInteger(val) ? String(val) : val.toFixed(1);

@@ -9,7 +9,7 @@ import {
   BarChart, Bar, Cell, Legend,
 } from "recharts";
 import type { LlmResult } from "@shared/schema";
-import { extractDomain, getBrandName, buildFlexiblePattern, getBrandMentionInfo, getFirstMentionListPosition } from "@/lib/brandUtils";
+import { extractDomain, getBrandName, buildFlexiblePattern, getBrandMentionInfo, getFirstMentionListPosition, getUniqueAnnotationDomains } from "@/lib/brandUtils";
 
 const AI_MODELS = [
   { id: "chatGPT", label: "ChatGPT", Icon: SiOpenai, color: "#10A37F" },
@@ -574,6 +574,7 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
                         <th className="text-left py-2 pr-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">Date</th>
                         <th className="text-left py-2 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">Mentioned in Response</th>
                         <th className="text-left py-2 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">Position</th>
+                        <th className="text-left py-2 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">All Mentions</th>
                         <th className="text-left py-2 px-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">Response</th>
                         <th className="text-left py-2 pl-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">Platforms</th>
                       </tr>
@@ -581,7 +582,7 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
                     <tbody>
                       {results.length === 0 && (
                         <tr>
-                          <td colSpan={5} className="py-8 text-center text-muted-foreground">No executions yet</td>
+                          <td colSpan={6} className="py-8 text-center text-muted-foreground">No executions yet</td>
                         </tr>
                       )}
                       {results.map(r => {
@@ -608,6 +609,42 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
                               )}
                             </td>
                             <td className="py-2.5 px-3 text-sm text-muted-foreground">{position != null ? `#${position}` : "--"}</td>
+                            <td className="py-2.5 px-3" data-testid={`mentions-cell-${r.id}`}>
+                              {(() => {
+                                const domains = getUniqueAnnotationDomains(r.annotations);
+                                if (domains.length === 0) return <span className="text-sm text-muted-foreground">—</span>;
+                                const MAX_SHOWN = 4;
+                                const shown = domains.slice(0, MAX_SHOWN);
+                                const overflow = domains.length - MAX_SHOWN;
+                                return (
+                                  <span className="inline-flex items-center gap-1">
+                                    {shown.map(d => (
+                                      <img
+                                        key={d.domain}
+                                        src={d.faviconUrl}
+                                        alt={d.domain}
+                                        title={d.domain}
+                                        className="w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 object-contain"
+                                        onError={e => {
+                                          const el = e.currentTarget;
+                                          el.style.display = "none";
+                                          const fb = document.createElement("span");
+                                          fb.className = "inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-200 dark:bg-zinc-700 text-[10px] font-medium text-muted-foreground";
+                                          fb.textContent = d.initial;
+                                          fb.title = d.domain;
+                                          el.parentElement?.insertBefore(fb, el);
+                                        }}
+                                      />
+                                    ))}
+                                    {overflow > 0 && (
+                                      <span className="inline-flex items-center justify-center h-5 px-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[10px] font-medium text-muted-foreground">
+                                        +{overflow}
+                                      </span>
+                                    )}
+                                  </span>
+                                );
+                              })()}
+                            </td>
                             <td className="py-2.5 px-3 text-sm text-foreground max-w-[200px] truncate" title={r.responseText ?? ""}>
                               {r.responseText ? r.responseText.slice(0, 80) + (r.responseText.length > 80 ? "…" : "") : "--"}
                             </td>
