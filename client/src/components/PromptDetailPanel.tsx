@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { X, ExternalLink, Check, Minus, Loader2, ChevronDown } from "lucide-react";
+import { X, ExternalLink, Check, Minus, Loader2, ChevronDown, ChevronRight, Download, Flag, ArrowLeft, Search } from "lucide-react";
 import { SiAnthropic, SiGooglegemini, SiOpenai, SiPerplexity } from "react-icons/si";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -25,21 +25,281 @@ function formatDate(d: string | Date | null) {
   return date.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
 }
 
+function extractDomain(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
+
+function getBrandName(domain: string): string {
+  return domain.replace(/^www\./, "").replace(/\.(com|com\.au|net|org|io|co)(\..+)?$/, "").replace(/[-_]/g, " ");
+}
+
+const COUNTRY_FLAGS: Record<string, string> = {
+  AU: "🇦🇺", US: "🇺🇸", GB: "🇬🇧", CA: "🇨🇦", NZ: "🇳🇿", IN: "🇮🇳", SG: "🇸🇬", DE: "🇩🇪", FR: "🇫🇷",
+};
+const COUNTRY_NAMES: Record<string, string> = {
+  AU: "Australia", US: "United States", GB: "United Kingdom", CA: "Canada", NZ: "New Zealand",
+  IN: "India", SG: "Singapore", DE: "Germany", FR: "France",
+};
+
+function HighlightedText({ text, brand }: { text: string; brand: string }) {
+  if (!brand || !text) return <>{text}</>;
+  const regex = new RegExp(`(${brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
+  const parts = text.split(regex);
+  return (
+    <>
+      {parts.map((part, i) =>
+        regex.test(part) ? (
+          <mark key={i} className="bg-yellow-200 dark:bg-yellow-700/60 rounded px-0.5">{part}</mark>
+        ) : (
+          <span key={i}>{part}</span>
+        )
+      )}
+    </>
+  );
+}
+
+function getBrandMentionInfo(text: string | null, brand: string): { mentioned: boolean; position: string } {
+  if (!text || !brand) return { mentioned: false, position: "Not mentioned" };
+  const lower = text.toLowerCase();
+  const brandLower = brand.toLowerCase();
+  const idx = lower.indexOf(brandLower);
+  if (idx === -1) return { mentioned: false, position: "Not mentioned" };
+  const textBefore = text.slice(0, idx);
+  const sentencesBefore = textBefore.split(/[.!?]\s+/).filter(Boolean).length;
+  if (sentencesBefore <= 2) return { mentioned: true, position: "mentioned 1st" };
+  if (sentencesBefore <= 5) return { mentioned: true, position: "mentioned early" };
+  return { mentioned: true, position: "mentioned" };
+}
+
+interface ExecutionDetailViewProps {
+  result: LlmResult;
+  brand: string;
+  siteDomain: string;
+  country: string | null;
+  onBack: () => void;
+  onClose: () => void;
+}
+
+function ExecutionDetailView({ result, brand, siteDomain, country, onBack, onClose }: ExecutionDetailViewProps) {
+  const [responseOpen, setResponseOpen] = useState(true);
+  const [citationsOpen, setCitationsOpen] = useState(true);
+  const model = getModelDef(result.llm);
+  const annotations = Array.isArray(result.annotations) ? result.annotations as { title: string; url: string }[] : [];
+  const uniqueAnnotations = annotations.filter((a, i, arr) => arr.findIndex(x => extractDomain(x.url) === extractDomain(a.url)) === i);
+  const fanOutQueries = Array.isArray(result.fanOutQueries) ? result.fanOutQueries : [];
+  const mentionInfo = getBrandMentionInfo(result.responseText, brand);
+  const brandIsCited = annotations.some(a => extractDomain(a.url).includes(siteDomain.replace(/^www\./, "")));
+
+  function handleExport() {
+    const blob = new Blob([JSON.stringify(result, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `execution-${result.id}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <>
+      <div className="shrink-0 px-6 pt-4 pb-4 border-b border-border">
+        <div className="flex items-center justify-between mb-3">
+          <button
+            onClick={onBack}
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            data-testid="execution-back-btn"
+          >
+            <ArrowLeft className="w-4 h-4" /> Back
+          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleExport}
+              className="inline-flex items-center gap-1.5 text-xs font-medium bg-emerald-600 text-white rounded-md px-3 py-1.5 hover:bg-emerald-700 transition-colors"
+              data-testid="execution-export-btn"
+            >
+              <Download className="w-3 h-3" /> Export
+            </button>
+            <button
+              onClick={onClose}
+              className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+              data-testid="execution-close-btn"
+            >
+              <X className="w-5 h-5 text-muted-foreground" />
+            </button>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium mb-1">Prompt Execution</p>
+        <h2 className="text-lg font-semibold text-foreground leading-snug" data-testid="execution-prompt-text">{result.prompt}</h2>
+      </div>
+
+      <div className="flex-1 overflow-y-auto">
+        <div className="px-6 py-5 space-y-4">
+          <div className="flex items-center gap-6 text-sm">
+            <div className="flex items-center gap-2">
+              <span className="text-muted-foreground">Properties</span>
+            </div>
+            {model && (
+              <span className="inline-flex items-center gap-1.5">
+                <model.Icon style={{ color: model.color }} className="w-4 h-4" />
+                <span className="font-medium text-foreground">{model.label}</span>
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+              📅 {formatDate(result.createdAt)}
+            </span>
+            {country && (
+              <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                {COUNTRY_FLAGS[country] || "🌐"} {COUNTRY_NAMES[country] || country}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Visibility</span>
+            {mentionInfo.mentioned ? (
+              <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
+                <Check className="w-4 h-4 p-0.5 bg-emerald-500 text-white rounded-full" />
+                {brand} is {mentionInfo.position}
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-red-500 dark:text-red-400 font-medium">
+                <Minus className="w-4 h-4" /> Not mentioned
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 text-sm flex-wrap">
+            <span className="text-muted-foreground">Mentions</span>
+            <span className={`inline-flex items-center gap-1.5 text-xs font-medium rounded-full px-3 py-1 border ${
+              brandIsCited
+                ? "bg-emerald-50 dark:bg-emerald-900/30 border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300"
+                : mentionInfo.mentioned
+                  ? "bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300"
+                  : "bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-500"
+            }`} data-testid="mention-brand-badge">
+              {brandIsCited && <Check className="w-3 h-3" />}
+              {brand}
+            </span>
+            {uniqueAnnotations.map((a, i) => {
+              const domain = extractDomain(a.url);
+              return (
+                <span
+                  key={i}
+                  className="inline-flex items-center gap-1.5 text-xs font-medium rounded-full px-3 py-1 border bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400"
+                  data-testid={`mention-badge-${i}`}
+                >
+                  <img src={`https://www.google.com/s2/favicons?domain=${domain}&sz=16`} alt="" className="w-3.5 h-3.5 rounded-sm" />
+                  {domain}
+                </span>
+              );
+            })}
+            <button className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground border border-border rounded-full px-3 py-1 ml-auto" data-testid="report-issue-btn">
+              <Flag className="w-3 h-3" /> Report Issue
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-muted-foreground">Search Queries</span>
+            <span className="text-foreground">
+              {fanOutQueries.length > 0 ? fanOutQueries.join(", ") : "n/a"}
+            </span>
+          </div>
+
+          <div className="border-t border-border pt-4">
+            <button
+              onClick={() => setResponseOpen(!responseOpen)}
+              className="flex items-center gap-2 text-sm font-medium text-foreground mb-3 hover:text-muted-foreground transition-colors"
+              data-testid="toggle-response"
+            >
+              Response {responseOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+            </button>
+            {responseOpen && (
+              <div className="prose prose-sm dark:prose-invert max-w-none text-sm leading-relaxed text-foreground whitespace-pre-wrap" data-testid="execution-response-text">
+                {result.responseText ? (
+                  <HighlightedText text={result.responseText} brand={brand} />
+                ) : (
+                  <p className="text-muted-foreground italic">No response text available</p>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="border-t border-border pt-4">
+            <button
+              onClick={() => setCitationsOpen(!citationsOpen)}
+              className="flex items-center gap-2 text-sm font-medium text-foreground mb-3 hover:text-muted-foreground transition-colors"
+              data-testid="toggle-citations"
+            >
+              Citations {citationsOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+            </button>
+            {citationsOpen && (
+              <div>
+                {annotations.length === 0 ? (
+                  <p className="text-sm text-muted-foreground italic">No citations</p>
+                ) : (
+                  <div className="grid grid-cols-2 gap-3" data-testid="execution-citations-grid">
+                    {annotations.map((a, idx) => {
+                      const domain = extractDomain(a.url);
+                      return (
+                        <a
+                          key={idx}
+                          href={a.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block border border-border rounded-lg p-3 hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors group"
+                          data-testid={`execution-citation-${idx}`}
+                        >
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <img src={`https://www.google.com/s2/favicons?domain=${domain}&sz=16`} alt="" className="w-4 h-4 rounded-sm" />
+                            <span className="text-xs text-muted-foreground">{domain}</span>
+                          </div>
+                          <p className="text-sm font-medium text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 line-clamp-2">
+                            {a.title}
+                          </p>
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
 interface PromptDetailPanelProps {
   promptText: string;
   results: LlmResult[];
   isRunning: boolean;
   onClose: () => void;
   onStop?: () => void;
+  siteDomain?: string;
+  country?: string | null;
 }
 
-export default function PromptDetailPanel({ promptText, results, isRunning, onClose, onStop }: PromptDetailPanelProps) {
+export default function PromptDetailPanel({ promptText, results, isRunning, onClose, onStop, siteDomain, country }: PromptDetailPanelProps) {
   const [analyticsTab, setAnalyticsTab] = useState<"visibility" | "position" | "citation">("visibility");
   const [bottomTab, setBottomTab] = useState<"executions" | "citations">("executions");
+  const [selectedExecution, setSelectedExecution] = useState<LlmResult | null>(null);
+
+  const brand = siteDomain ? getBrandName(siteDomain) : "";
 
   const handleEscape = useCallback((e: KeyboardEvent) => {
-    if (e.key === "Escape") onClose();
-  }, [onClose]);
+    if (e.key === "Escape") {
+      if (selectedExecution) {
+        setSelectedExecution(null);
+      } else {
+        onClose();
+      }
+    }
+  }, [onClose, selectedExecution]);
 
   useEffect(() => {
     document.addEventListener("keydown", handleEscape);
@@ -86,6 +346,17 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
         className="relative w-full max-w-[900px] bg-background border-l border-border shadow-2xl flex flex-col overflow-hidden"
         data-testid="prompt-detail-panel"
       >
+        {selectedExecution ? (
+          <ExecutionDetailView
+            result={selectedExecution}
+            brand={brand}
+            siteDomain={siteDomain || ""}
+            country={country ?? null}
+            onBack={() => setSelectedExecution(null)}
+            onClose={onClose}
+          />
+        ) : (
+          <>
           <div className="shrink-0 px-6 pt-5 pb-4 border-b border-border">
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1 min-w-0">
@@ -256,7 +527,12 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
                         const model = getModelDef(r.llm);
                         const mentioned = !!r.responseText;
                         return (
-                          <tr key={r.id} className="border-b border-zinc-100 dark:border-zinc-800/40" data-testid={`execution-row-${r.id}`}>
+                          <tr
+                            key={r.id}
+                            className="border-b border-zinc-100 dark:border-zinc-800/40 cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-800/30 transition-colors"
+                            onClick={() => setSelectedExecution(r)}
+                            data-testid={`execution-row-${r.id}`}
+                          >
                             <td className="py-2.5 pr-3 text-sm text-foreground whitespace-nowrap">{formatDate(r.createdAt)}</td>
                             <td className="py-2.5 px-3">
                               {mentioned ? (
@@ -322,6 +598,8 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
               )}
             </div>
           </div>
+          </>
+        )}
         </motion.div>
     </div>
   );

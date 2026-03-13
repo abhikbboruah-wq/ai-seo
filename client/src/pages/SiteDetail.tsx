@@ -1106,6 +1106,8 @@ export default function SiteDetail() {
             const key = match.promptId ?? match.prompt;
             return runningPrompts.has(key) ? () => stopPrompt(key, selectedPromptText) : undefined;
           })()}
+          siteDomain={site?.domain}
+          country={site?.country}
         />
       )}
       </AnimatePresence>
