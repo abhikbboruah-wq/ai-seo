@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { X, ExternalLink, Check, Minus, Loader2, ChevronDown } from "lucide-react";
 import { SiAnthropic, SiGooglegemini, SiOpenai, SiPerplexity } from "react-icons/si";
 import {
@@ -61,22 +61,31 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
     .sort((a, b) => a.timestamp - b.timestamp);
 
   const byPlatform = AI_MODELS.map(m => {
-    const count = results.filter(r => r.llm === m.id).length;
-    return { name: m.label, count, color: m.color, id: m.id };
+    const platformResults = results.filter(r => r.llm === m.id);
+    const total = platformResults.length;
+    const mentioned = platformResults.filter(r => r.responseText).length;
+    const visibility = total > 0 ? Math.round((mentioned / total) * 100) : 0;
+    return { name: m.label, visibility, count: total, color: m.color, id: m.id };
   }).filter(p => p.count > 0);
 
   return (
-    <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex justify-end" data-testid="prompt-detail-overlay">
-        <div className="absolute inset-0 bg-black/20" onClick={onClose} data-testid="prompt-detail-backdrop" />
-        <motion.div
-          initial={{ x: "100%" }}
-          animate={{ x: 0 }}
-          exit={{ x: "100%" }}
-          transition={{ type: "spring", damping: 30, stiffness: 300 }}
-          className="relative w-full max-w-[720px] bg-background border-l border-border shadow-2xl flex flex-col overflow-hidden"
-          data-testid="prompt-detail-panel"
-        >
+    <div className="fixed inset-0 z-50 flex justify-end" data-testid="prompt-detail-overlay">
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="absolute inset-0 bg-black/20"
+        onClick={onClose}
+        data-testid="prompt-detail-backdrop"
+      />
+      <motion.div
+        initial={{ x: "100%" }}
+        animate={{ x: 0 }}
+        exit={{ x: "100%" }}
+        transition={{ type: "spring", damping: 30, stiffness: 300 }}
+        className="relative w-full max-w-[720px] bg-background border-l border-border shadow-2xl flex flex-col overflow-hidden"
+        data-testid="prompt-detail-panel"
+      >
           <div className="shrink-0 px-6 pt-5 pb-4 border-b border-border">
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1 min-w-0">
@@ -172,7 +181,7 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
                           <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                           <YAxis domain={[0, 100]} tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `${v}%`} />
                           <Tooltip formatter={(v: number) => `${v}%`} />
-                          <Bar dataKey="count" radius={[4, 4, 0, 0]}>
+                          <Bar dataKey="visibility" radius={[4, 4, 0, 0]}>
                             {byPlatform.map((entry, idx) => (
                               <Cell key={idx} fill={entry.color} />
                             ))}
@@ -255,7 +264,7 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
                                   <Check className="w-3.5 h-3.5" /> Mentioned
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                                <span className="inline-flex items-center gap-1 text-xs font-medium text-red-500 dark:text-red-400">
                                   <Minus className="w-3.5 h-3.5" /> Not mentioned
                                 </span>
                               )}
@@ -314,7 +323,6 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
             </div>
           </div>
         </motion.div>
-      </div>
-    </AnimatePresence>
+    </div>
   );
 }

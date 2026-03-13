@@ -1,7 +1,7 @@
 import { useState, Fragment, useRef, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "wouter";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Globe, ExternalLink, AlertCircle, Loader2, FileText,
   Link2, Eye, MessageSquare, Search, Sparkles, ChevronRight, Play, Check, Settings, X,
@@ -1046,6 +1046,7 @@ export default function SiteDetail() {
         </DialogContent>
       </Dialog>
 
+      <AnimatePresence>
       {selectedPromptText && (
         <PromptDetailPanel
           promptText={selectedPromptText}
@@ -1063,6 +1064,7 @@ export default function SiteDetail() {
           })()}
         />
       )}
+      </AnimatePresence>
 
     </div>
   );
