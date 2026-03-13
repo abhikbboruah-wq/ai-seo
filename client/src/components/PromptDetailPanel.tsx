@@ -303,6 +303,35 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
     return { name: m.label, visibility, count: total, color: m.color, id: m.id };
   }).filter(p => p.count > 0);
 
+  const positionByDate = results
+    .filter(r => r.createdAt)
+    .map(r => {
+      const pos = getFirstMentionListPosition(r.responseText ?? null, brand, siteDomain);
+      if (pos === null) return null;
+      return {
+        date: new Date(r.createdAt!).toLocaleDateString("en-AU", { day: "numeric", month: "short" }),
+        timestamp: new Date(r.createdAt!).getTime(),
+        position: pos,
+      };
+    })
+    .filter((d): d is { date: string; timestamp: number; position: number } => d !== null)
+    .sort((a, b) => a.timestamp - b.timestamp);
+
+  const positionByPlatform = AI_MODELS.map(m => {
+    const platformResults = results.filter(r => r.llm === m.id);
+    const positions = platformResults
+      .map(r => getFirstMentionListPosition(r.responseText ?? null, brand, siteDomain))
+      .filter((p): p is number => p !== null);
+    const avgPos = positions.length > 0
+      ? Math.round(positions.reduce((a, b) => a + b, 0) / positions.length * 10) / 10
+      : null;
+    return { name: m.label, position: avgPos, count: platformResults.length, color: m.color, id: m.id };
+  }).filter(p => p.count > 0 && p.position !== null);
+
+  const overallAvgPosition = positionByDate.length > 0
+    ? Math.round(positionByDate.reduce((sum, r) => sum + r.position, 0) / positionByDate.length * 10) / 10
+    : null;
+
   return (
     <div className="fixed inset-0 z-50 flex justify-end" data-testid="prompt-detail-overlay">
       <motion.div
@@ -455,7 +484,64 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
                 </div>
               )}
 
-              {analyticsTab !== "visibility" && (
+              {analyticsTab === "position" && (
+                <div className="grid grid-cols-2 gap-4 mb-6">
+                  <div className="border border-border rounded-lg p-4" data-testid="position-line-chart">
+                    <p className="text-xs text-muted-foreground mb-1">Average Position <span className="opacity-60">(lower is better)</span></p>
+                    <p className="text-2xl font-bold text-foreground mb-3">
+                      {overallAvgPosition !== null ? `#${Number.isInteger(overallAvgPosition) ? overallAvgPosition : overallAvgPosition.toFixed(1)}` : "--"}
+                    </p>
+                    {positionByDate.length > 0 ? (
+                      <ResponsiveContainer width="100%" height={120}>
+                        <LineChart data={positionByDate}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                          <XAxis dataKey="date" tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" />
+                          <YAxis reversed domain={[1, "auto"]} allowDecimals={false} tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `#${v}`} />
+                          <Tooltip formatter={(v: number) => [`#${v}`, "Position"]} />
+                          <Line type="monotone" dataKey="position" stroke="#8b5cf6" strokeWidth={2} dot={false} />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="h-[120px] flex items-center justify-center text-xs text-muted-foreground">No data yet</div>
+                    )}
+                  </div>
+                  <div className="border border-border rounded-lg p-4" data-testid="position-bar-chart">
+                    <p className="text-xs text-muted-foreground mb-1">Average Position by Platform</p>
+                    {positionByPlatform.length > 0 ? (
+                      <ResponsiveContainer width="100%" height={160}>
+                        <BarChart data={positionByPlatform}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                          <YAxis reversed domain={[1, "auto"]} allowDecimals={false} tick={{ fontSize: 10 }} stroke="hsl(var(--muted-foreground))" tickFormatter={v => `#${v}`} />
+                          <Tooltip formatter={(v: number) => [`#${Number.isInteger(v as number) ? v : (v as number).toFixed(1)}`, "Avg Position"]} />
+                          <Bar dataKey="position" radius={[4, 4, 0, 0]}>
+                            {positionByPlatform.map((entry, idx) => (
+                              <Cell key={idx} fill={entry.color} />
+                            ))}
+                          </Bar>
+                          <Legend
+                            content={() => (
+                              <div className="flex justify-center gap-3 mt-2">
+                                {positionByPlatform.map(p => {
+                                  const m = getModelDef(p.id);
+                                  return m ? (
+                                    <span key={p.id} className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                                      <m.Icon style={{ color: m.color }} className="w-3 h-3" />
+                                    </span>
+                                  ) : null;
+                                })}
+                              </div>
+                            )}
+                          />
+                        </BarChart>
+                      </ResponsiveContainer>
+                    ) : (
+                      <div className="h-[160px] flex items-center justify-center text-xs text-muted-foreground">No data yet</div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {analyticsTab === "citation" && (
                 <div className="h-[200px] flex items-center justify-center text-sm text-muted-foreground border border-border rounded-lg mb-6">
                   Coming soon
                 </div>
