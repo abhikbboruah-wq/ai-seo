@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import ReactMarkdown from "react-markdown";
 import { motion } from "framer-motion";
 import { X, ExternalLink, Check, Minus, Loader2, ChevronDown, ChevronRight, Download, Flag, ArrowLeft, Search } from "lucide-react";
 import { SiAnthropic, SiGooglegemini, SiOpenai, SiPerplexity } from "react-icons/si";
@@ -217,9 +218,9 @@ function ExecutionDetailView({ result, brand, siteDomain, country, onBack, onClo
               Response {responseOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
             </button>
             {responseOpen && (
-              <div className="prose prose-sm dark:prose-invert max-w-none text-sm leading-relaxed text-foreground whitespace-pre-wrap" data-testid="execution-response-text">
+              <div className="prose prose-sm dark:prose-invert max-w-none" data-testid="execution-response-text">
                 {result.responseText ? (
-                  <HighlightedText text={result.responseText} brand={brand} />
+                  <ReactMarkdown>{result.responseText}</ReactMarkdown>
                 ) : (
                   <p className="text-muted-foreground italic">No response text available</p>
                 )}
