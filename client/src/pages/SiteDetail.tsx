@@ -14,6 +14,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Site, PageWithPrompts, Prompt, LlmResult } from "@shared/schema";
 import { SiAnthropic, SiGooglegemini, SiOpenai, SiPerplexity } from "react-icons/si";
+import PromptDetailPanel from "@/components/PromptDetailPanel";
 
 const AI_MODELS = [
   { id: "claude",    label: "Claude",    Icon: SiAnthropic,    color: "#D97757" },
@@ -186,7 +187,7 @@ export default function SiteDetail() {
   const [selectedModels, setSelectedModels] = useState<Set<ModelId>>(new Set());
   const [pendingJobs, setPendingJobs] = useState<Map<string, { jobId: string; prompts: string[] }>>(new Map());
   const [llmResultsMap, setLlmResultsMap] = useState<Map<string, LlmResult[]>>(new Map());
-  const [expandedResults, setExpandedResults] = useState<Set<string>>(new Set());
+  const [selectedPromptText, setSelectedPromptText] = useState<string | null>(null);
   const pollingRef = useRef<Map<string, ReturnType<typeof setInterval>>>(new Map());
 
   function openModelPicker(prompts: Prompt | Prompt[], topic: string) {
@@ -356,11 +357,6 @@ export default function SiteDetail() {
               const match = allPrompts.find(ap => ap.prompt === pText);
               if (match) n.delete(match.promptId ?? match.prompt);
             }
-            return n;
-          });
-          setExpandedResults(prev => {
-            const n = new Set(prev);
-            newlyReady.forEach(p => n.add(p));
             return n;
           });
         }
@@ -712,16 +708,17 @@ export default function SiteDetail() {
                           return (
                             <Fragment key={prompt.id}>
                             <tr
-                              className={`border-b border-zinc-100 dark:border-zinc-800/40 transition-colors ${
+                              className={`border-b border-zinc-100 dark:border-zinc-800/40 transition-colors cursor-pointer ${
                                 isRunning
                                   ? "bg-blue-50/60 dark:bg-blue-950/20"
                                   : isChecked
                                   ? "bg-zinc-100/80 dark:bg-zinc-800/40"
-                                  : "bg-zinc-50/50 dark:bg-zinc-900/30"
+                                  : "bg-zinc-50/50 dark:bg-zinc-900/30 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/30"
                               }`}
+                              onClick={() => setSelectedPromptText(prompt.prompt)}
                               data-testid={`prompt-row-${i}-${j}`}
                             >
-                              <td className="pl-4 py-3">
+                              <td className="pl-4 py-3" onClick={e => e.stopPropagation()}>
                                 <button
                                   onClick={() => openModelPicker(prompt, topic)}
                                   disabled={isRunning}
@@ -735,7 +732,7 @@ export default function SiteDetail() {
                                   }
                                 </button>
                               </td>
-                              <td className="pl-2 py-3">
+                              <td className="pl-2 py-3" onClick={e => e.stopPropagation()}>
                                 <input
                                   type="checkbox"
                                   checked={isChecked}
@@ -766,7 +763,7 @@ export default function SiteDetail() {
                                     <Loader2 className="w-3 h-3 animate-spin" />
                                     Processing…
                                     <button
-                                      onClick={() => stopPrompt(promptKey, prompt.prompt)}
+                                      onClick={(e) => { e.stopPropagation(); stopPrompt(promptKey, prompt.prompt); }}
                                       data-testid={`button-stop-prompt-${i}-${j}`}
                                       className="ml-0.5 flex items-center justify-center w-4 h-4 rounded-full hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors"
                                       title="Stop execution"
@@ -776,79 +773,16 @@ export default function SiteDetail() {
                                   </span>
                                 )}
                                 {!isRunning && llmResultsMap.has(prompt.prompt) && (
-                                  <button
-                                    onClick={() => setExpandedResults(prev => {
-                                      const n = new Set(prev);
-                                      n.has(prompt.prompt) ? n.delete(prompt.prompt) : n.add(prompt.prompt);
-                                      return n;
-                                    })}
-                                    className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 rounded-full px-2.5 py-1 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
-                                    data-testid={`toggle-results-${i}-${j}`}
+                                  <span
+                                    className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 rounded-full px-2.5 py-1"
+                                    data-testid={`results-badge-${i}-${j}`}
                                   >
                                     <Check className="w-3 h-3" />
                                     {llmResultsMap.get(prompt.prompt)!.length} result{llmResultsMap.get(prompt.prompt)!.length > 1 ? "s" : ""}
-                                    <ChevronRight className={`w-3 h-3 transition-transform ${expandedResults.has(prompt.prompt) ? "rotate-90" : ""}`} />
-                                  </button>
+                                  </span>
                                 )}
                               </td>
                             </tr>
-                            {expandedResults.has(prompt.prompt) && llmResultsMap.has(prompt.prompt) && (
-                              <tr data-testid={`results-panel-${i}-${j}`}>
-                                <td colSpan={9} className="p-0">
-                                  <div className="mx-4 mb-3 mt-1 space-y-3">
-                                    {llmResultsMap.get(prompt.prompt)!.map((result) => {
-                                      const modelDef = AI_MODELS.find(m => m.id === result.llm);
-                                      const ModelIcon = modelDef?.Icon;
-                                      const annotationsList = Array.isArray(result.annotations) ? result.annotations as { title: string; url: string }[] : [];
-                                      return (
-                                        <div
-                                          key={result.id}
-                                          className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden"
-                                          data-testid={`result-card-${result.id}`}
-                                        >
-                                          <div className="flex items-center gap-2 px-4 py-2.5 border-b border-zinc-100 dark:border-zinc-800/60 bg-zinc-50/50 dark:bg-zinc-900/30">
-                                            {ModelIcon && <ModelIcon style={{ color: modelDef?.color }} className="w-4 h-4" />}
-                                            <span className="text-sm font-medium text-foreground">{modelDef?.label ?? result.llm}</span>
-                                            {result.modelName && (
-                                              <span className="text-xs text-muted-foreground font-mono">{result.modelName}</span>
-                                            )}
-                                            <div className="flex-1" />
-                                            {result.inputTokens != null && (
-                                              <span className="text-xs text-muted-foreground">{result.inputTokens?.toLocaleString()} in / {result.outputTokens?.toLocaleString()} out</span>
-                                            )}
-                                          </div>
-                                          <div className="px-4 py-3">
-                                            <div className="text-sm text-foreground whitespace-pre-wrap leading-relaxed">
-                                              {result.responseText}
-                                            </div>
-                                            {annotationsList.length > 0 && (
-                                              <div className="mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-800/60">
-                                                <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">Citations</p>
-                                                <div className="flex flex-wrap gap-2">
-                                                  {annotationsList.map((a, ai) => (
-                                                    <a
-                                                      key={ai}
-                                                      href={a.url}
-                                                      target="_blank"
-                                                      rel="noopener noreferrer"
-                                                      className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline bg-blue-50 dark:bg-blue-900/20 rounded-full px-2.5 py-1"
-                                                      data-testid={`citation-link-${result.id}-${ai}`}
-                                                    >
-                                                      <ExternalLink className="w-3 h-3" />
-                                                      {a.title}
-                                                    </a>
-                                                  ))}
-                                                </div>
-                                              </div>
-                                            )}
-                                          </div>
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-                                </td>
-                              </tr>
-                            )}
                             </Fragment>
                           );
                         })}
@@ -1111,6 +1045,24 @@ export default function SiteDetail() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {selectedPromptText && (
+        <PromptDetailPanel
+          promptText={selectedPromptText}
+          results={llmResultsMap.get(selectedPromptText) ?? []}
+          isRunning={(() => {
+            const match = allPrompts.find(ap => ap.prompt === selectedPromptText);
+            return match ? runningPrompts.has(match.promptId ?? match.prompt) : false;
+          })()}
+          onClose={() => setSelectedPromptText(null)}
+          onStop={(() => {
+            const match = allPrompts.find(ap => ap.prompt === selectedPromptText);
+            if (!match) return undefined;
+            const key = match.promptId ?? match.prompt;
+            return runningPrompts.has(key) ? () => stopPrompt(key, selectedPromptText) : undefined;
+          })()}
+        />
+      )}
 
     </div>
   );
