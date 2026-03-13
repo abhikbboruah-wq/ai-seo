@@ -4,7 +4,7 @@ import {
   type Page, type Prompt, type PageWithPrompts, type UpsertPageWithPrompt,
   type Site, type SaveSeedUrls, type LlmResult, type InsertLlmResult,
 } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 export interface IStorage {
   getPages(): Promise<PageWithPrompts[]>;
@@ -23,6 +23,7 @@ export interface IStorage {
   deleteSite(id: number): Promise<void>;
   saveLlmResult(data: InsertLlmResult): Promise<LlmResult>;
   getLlmResultsByJobId(jobId: string): Promise<LlmResult[]>;
+  getLlmResultsByPrompts(prompts: string[]): Promise<LlmResult[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -199,6 +200,11 @@ export class DatabaseStorage implements IStorage {
 
   async getLlmResultsByJobId(jobId: string): Promise<LlmResult[]> {
     return await db.select().from(llmResults).where(eq(llmResults.jobId, jobId));
+  }
+
+  async getLlmResultsByPrompts(promptTexts: string[]): Promise<LlmResult[]> {
+    if (promptTexts.length === 0) return [];
+    return await db.select().from(llmResults).where(inArray(llmResults.prompt, promptTexts));
   }
 }
 

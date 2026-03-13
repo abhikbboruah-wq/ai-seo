@@ -398,6 +398,17 @@ export async function registerRoutes(
     res.json(results);
   });
 
+  // POST LLM results by prompt texts (hydration endpoint)
+  app.post('/api/llm-results/by-prompts', async (req, res) => {
+    const schema = z.object({ prompts: z.array(z.string().min(1)).min(1) });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ message: 'prompts[] body param is required (non-empty string array)' });
+    }
+    const results = await storage.getLlmResultsByPrompts(parsed.data.prompts);
+    res.json(results);
+  });
+
   // DELETE a site by id
   app.delete('/api/sites/:id', async (req, res) => {
     const id = Number(req.params.id);

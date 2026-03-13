@@ -189,6 +189,7 @@ export default function SiteDetail() {
   const [llmResultsMap, setLlmResultsMap] = useState<Map<string, LlmResult[]>>(new Map());
   const [selectedPromptText, setSelectedPromptText] = useState<string | null>(null);
   const pollingRef = useRef<Map<string, ReturnType<typeof setInterval>>>(new Map());
+  const hydratedSiteRef = useRef<number | null>(null);
 
   function openModelPicker(prompts: Prompt | Prompt[], topic: string) {
     const arr = Array.isArray(prompts) ? prompts : [prompts];
@@ -312,6 +313,48 @@ export default function SiteDetail() {
       pollingRef.current.forEach(interval => clearInterval(interval));
     };
   }, []);
+
+  useEffect(() => {
+    if (!site || allPages.length === 0) return;
+    if (hydratedSiteRef.current === site.id) return;
+    const siteId = site.id;
+    const pages = allPages.filter(p => {
+      try { return new URL(p.pageUrl).hostname === site.domain; }
+      catch { return p.pageUrl.includes(site.domain); }
+    });
+    const promptTexts = [...new Set(pages.flatMap(p => p.prompts).map(p => p.prompt))];
+    if (promptTexts.length === 0) return;
+    fetch('/api/llm-results/by-prompts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompts: promptTexts }),
+    })
+      .then(r => {
+        if (!r.ok) throw new Error('fetch failed');
+        return r.json();
+      })
+      .then((results: LlmResult[]) => {
+        hydratedSiteRef.current = siteId;
+        if (results.length === 0) return;
+        const byPrompt = new Map<string, LlmResult[]>();
+        for (const r of results) {
+          const existing = byPrompt.get(r.prompt) || [];
+          existing.push(r);
+          byPrompt.set(r.prompt, existing);
+        }
+        setLlmResultsMap(prev => {
+          const next = new Map(prev);
+          byPrompt.forEach((val, key) => {
+            const existing = next.get(key) || [];
+            const existingIds = new Set(existing.map(e => e.id));
+            const merged = [...existing, ...val.filter(v => !existingIds.has(v.id))];
+            next.set(key, merged);
+          });
+          return next;
+        });
+      })
+      .catch(() => {});
+  }, [site, allPages]);
 
   function startPolling(jobId: string, promptTexts: string[], expectedCount: number) {
     if (pollingRef.current.has(jobId)) return;
