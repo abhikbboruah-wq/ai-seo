@@ -314,6 +314,7 @@ export default function SiteDetail() {
     };
   }, []);
 
+  // Bulk hydration: fetch result existence for all prompts once (for badge counts)
   useEffect(() => {
     if (!site || allPages.length === 0) return;
     if (hydratedSiteRef.current === site.id) return;
@@ -355,6 +356,28 @@ export default function SiteDetail() {
       })
       .catch(() => {});
   }, [site, allPages]);
+
+  // Fresh fetch: whenever the panel opens for a specific prompt, re-fetch its results
+  useEffect(() => {
+    if (!selectedPromptText) return;
+    fetch('/api/llm-results/by-prompts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompts: [selectedPromptText] }),
+    })
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then((results: LlmResult[]) => {
+        if (results.length === 0) return;
+        setLlmResultsMap(prev => {
+          const next = new Map(prev);
+          const existingIds = new Set((prev.get(selectedPromptText) || []).map(e => e.id));
+          const merged = [...(prev.get(selectedPromptText) || []), ...results.filter(v => !existingIds.has(v.id))];
+          next.set(selectedPromptText, merged);
+          return next;
+        });
+      })
+      .catch(() => {});
+  }, [selectedPromptText]);
 
   function startPolling(jobId: string, promptTexts: string[], expectedCount: number) {
     if (pollingRef.current.has(jobId)) return;
@@ -1106,8 +1129,8 @@ export default function SiteDetail() {
             const key = match.promptId ?? match.prompt;
             return runningPrompts.has(key) ? () => stopPrompt(key, selectedPromptText) : undefined;
           })()}
-          siteDomain={site?.domain}
-          country={site?.country}
+          siteDomain={site?.domain ?? ""}
+          country={site?.country ?? null}
         />
       )}
       </AnimatePresence>
