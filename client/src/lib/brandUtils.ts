@@ -43,20 +43,6 @@ export function getFirstMentionListPosition(text: string | null, brand: string, 
   const domainClean = siteDomain.replace(/^www\./, "");
   const terms = [brand, domainClean].filter(Boolean);
 
-  const lines = text.split("\n");
-  const numberedRe = /^\s*(\d+)[.)]\s+/;
-
-  for (const line of lines) {
-    const numMatch = line.match(numberedRe);
-    if (!numMatch) continue;
-    for (const term of terms) {
-      const pattern = buildFlexiblePattern(term);
-      if (new RegExp(pattern, "i").test(line)) {
-        return parseInt(numMatch[1], 10);
-      }
-    }
-  }
-
   let firstIdx = -1;
   for (const term of terms) {
     const pattern = buildFlexiblePattern(term);
@@ -67,11 +53,26 @@ export function getFirstMentionListPosition(text: string | null, brand: string, 
   }
   if (firstIdx === -1) return null;
 
+  const lines = text.split("\n");
+  const numberedRe = /^\s*(\d+)[.)]\s+/;
+  let charOffset = 0;
+  for (const line of lines) {
+    const lineEnd = charOffset + line.length;
+    if (firstIdx >= charOffset && firstIdx < lineEnd) {
+      const numMatch = line.match(numberedRe);
+      if (numMatch) {
+        return parseInt(numMatch[1], 10);
+      }
+      break;
+    }
+    charOffset = lineEnd + 1;
+  }
+
   const paragraphs = text.split(/\n\s*\n/);
-  let charCount = 0;
+  let pCharCount = 0;
   for (let i = 0; i < paragraphs.length; i++) {
-    charCount += paragraphs[i].length + 2;
-    if (charCount > firstIdx) return i + 1;
+    pCharCount += paragraphs[i].length + 2;
+    if (pCharCount > firstIdx) return i + 1;
   }
   return 1;
 }
