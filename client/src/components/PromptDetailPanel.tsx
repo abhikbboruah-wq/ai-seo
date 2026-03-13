@@ -309,19 +309,21 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
     return anns.map(a => ({ ...a, llm: r.llm, date: r.createdAt }));
   });
 
+  const isMentioned = (r: LlmResult) => getBrandMentionInfo(r.responseText, brand, siteDomain).mentioned;
+
   const visibilityByDate = results
     .filter(r => r.createdAt)
     .map(r => ({
       date: new Date(r.createdAt!).toLocaleDateString("en-AU", { day: "numeric", month: "short" }),
       timestamp: new Date(r.createdAt!).getTime(),
-      visibility: r.responseText ? 100 : 0,
+      visibility: isMentioned(r) ? 100 : 0,
     }))
     .sort((a, b) => a.timestamp - b.timestamp);
 
   const byPlatform = AI_MODELS.map(m => {
     const platformResults = results.filter(r => r.llm === m.id);
     const total = platformResults.length;
-    const mentioned = platformResults.filter(r => r.responseText).length;
+    const mentioned = platformResults.filter(r => isMentioned(r)).length;
     const visibility = total > 0 ? Math.round((mentioned / total) * 100) : 0;
     return { name: m.label, visibility, count: total, color: m.color, id: m.id };
   }).filter(p => p.count > 0);
@@ -426,7 +428,7 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
                   <div className="border border-border rounded-lg p-4" data-testid="visibility-line-chart">
                     <p className="text-xs text-muted-foreground mb-1">Visibility Score</p>
                     <p className="text-2xl font-bold text-foreground mb-3">
-                      {results.length > 0 ? `${Math.round(results.filter(r => r.responseText).length / results.length * 100)}%` : "--"}
+                      {results.length > 0 ? `${Math.round(results.filter(r => isMentioned(r)).length / results.length * 100)}%` : "--"}
                     </p>
                     {visibilityByDate.length > 0 ? (
                       <ResponsiveContainer width="100%" height={120}>
@@ -523,7 +525,7 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
                       )}
                       {results.map(r => {
                         const model = getModelDef(r.llm);
-                        const mentioned = !!r.responseText;
+                        const mentioned = getBrandMentionInfo(r.responseText, brand, siteDomain).mentioned;
                         return (
                           <tr
                             key={r.id}
