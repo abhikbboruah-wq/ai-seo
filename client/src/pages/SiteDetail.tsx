@@ -716,14 +716,14 @@ export default function SiteDetail() {
                     return (
                       <Fragment key={topic}>
                         <tr
-                          className="border-b border-zinc-100 dark:border-zinc-800/60 hover:bg-zinc-50 dark:hover:bg-zinc-900/40 transition-colors cursor-pointer select-none group"
+                          className="border-b-2 border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800/80 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer select-none group"
                           onClick={() => toggleTopic(topic)}
                           data-testid={`topic-row-${i}`}
                         >
-                          <td className="pl-4 py-3">
-                            <ChevronRight className={`w-3.5 h-3.5 text-muted-foreground transition-transform duration-150 ${isExpanded ? "rotate-90" : ""}`} />
+                          <td className="pl-4 py-3.5 border-l-[3px] border-l-zinc-400 dark:border-l-zinc-500">
+                            <ChevronRight className={`w-3.5 h-3.5 text-foreground/70 transition-transform duration-150 ${isExpanded ? "rotate-90" : ""}`} />
                           </td>
-                          <td className="pl-2 py-3" onClick={e => e.stopPropagation()}>
+                          <td className="pl-2 py-3.5" onClick={e => e.stopPropagation()}>
                             {(() => {
                               const topicKeys = prompts.map(p => p.promptId ?? p.prompt);
                               const allChecked = topicKeys.length > 0 && topicKeys.every(k => selectedPromptKeys.has(k));
@@ -740,8 +740,8 @@ export default function SiteDetail() {
                               );
                             })()}
                           </td>
-                          <td className="pl-2 pr-4 py-3">
-                            <p className="text-sm font-medium text-foreground">{topic}</p>
+                          <td className="pl-2 pr-4 py-3.5">
+                            <p className="text-sm font-semibold text-foreground">{topic}</p>
                             <p className="text-xs text-muted-foreground mt-0.5">{prompts.length} prompts</p>
                           </td>
                           {(() => {
@@ -750,15 +750,15 @@ export default function SiteDetail() {
                             const m = computeMetrics(allResults, brand, site?.domain ?? "");
                             return (
                               <>
-                                <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`topic-vis-rank-${i}`}>{formatMetricNum(m.visibilityRank)}</td>
-                                <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`topic-vis-score-${i}`}>{formatMetricPct(m.visibilityScore)}</td>
-                                <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`topic-avg-pos-${i}`}>{formatMetricNum(m.avgPosition)}</td>
-                                <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`topic-cit-share-${i}`}>{formatMetricPct(m.citationShare)}</td>
-                                <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`topic-cit-rank-${i}`}>{formatMetricNum(m.citationRank)}</td>
+                                <td className="px-4 py-3.5 text-sm font-medium text-foreground/80" data-testid={`topic-vis-rank-${i}`}>{formatMetricNum(m.visibilityRank)}</td>
+                                <td className="px-4 py-3.5 text-sm font-medium text-foreground/80" data-testid={`topic-vis-score-${i}`}>{formatMetricPct(m.visibilityScore)}</td>
+                                <td className="px-4 py-3.5 text-sm font-medium text-foreground/80" data-testid={`topic-avg-pos-${i}`}>{formatMetricNum(m.avgPosition)}</td>
+                                <td className="px-4 py-3.5 text-sm font-medium text-foreground/80" data-testid={`topic-cit-share-${i}`}>{formatMetricPct(m.citationShare)}</td>
+                                <td className="px-4 py-3.5 text-sm font-medium text-foreground/80" data-testid={`topic-cit-rank-${i}`}>{formatMetricNum(m.citationRank)}</td>
                               </>
                             );
                           })()}
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-4 py-3.5 text-right">
                             <div className="flex items-center justify-end gap-3">
                               <button
                                 onClick={e => { e.stopPropagation(); runTopic(topic, prompts); }}
@@ -786,17 +786,17 @@ export default function SiteDetail() {
                           return (
                             <Fragment key={prompt.id}>
                             <tr
-                              className={`border-b border-zinc-100 dark:border-zinc-800/40 transition-colors cursor-pointer ${
+                              className={`border-b border-zinc-100/80 dark:border-zinc-800/30 transition-colors cursor-pointer ${
                                 isRunning
                                   ? "bg-blue-50/60 dark:bg-blue-950/20"
                                   : isChecked
                                   ? "bg-zinc-100/80 dark:bg-zinc-800/40"
-                                  : "bg-zinc-50/50 dark:bg-zinc-900/30 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/30"
+                                  : "bg-zinc-50 dark:bg-zinc-900/20 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/30"
                               }`}
                               onClick={() => setSelectedPromptText(prompt.prompt)}
                               data-testid={`prompt-row-${i}-${j}`}
                             >
-                              <td className="pl-4 py-3">
+                              <td className="pl-4 py-2.5 border-l-[3px] border-l-zinc-200 dark:border-l-zinc-700/60">
                                 <button
                                   onClick={(e) => { e.stopPropagation(); openModelPicker(prompt, topic); }}
                                   disabled={isRunning}
@@ -810,7 +810,7 @@ export default function SiteDetail() {
                                   }
                                 </button>
                               </td>
-                              <td className="pl-2 py-3">
+                              <td className="pl-2 py-2.5">
                                 <input
                                   type="checkbox"
                                   checked={isChecked}
@@ -820,8 +820,8 @@ export default function SiteDetail() {
                                   data-testid={`checkbox-prompt-${i}-${j}`}
                                 />
                               </td>
-                              <td className="pl-2 pr-4 py-3">
-                                <p className={`text-sm ${isRunning ? "text-foreground" : "text-foreground"}`}>{prompt.prompt}</p>
+                              <td className="pl-6 pr-4 py-2.5">
+                                <p className={`text-sm font-normal ${isRunning ? "text-foreground" : "text-muted-foreground"}`}>{prompt.prompt}</p>
                                 <div className="flex items-center gap-2 mt-1">
                                   {prompt.intent && (
                                     <span className="text-xs text-muted-foreground capitalize bg-zinc-100 dark:bg-zinc-800 rounded px-1.5 py-0.5">{prompt.intent}</span>
@@ -837,15 +837,15 @@ export default function SiteDetail() {
                                 const m = computeMetrics(promptResults, brand, site?.domain ?? "");
                                 return (
                                   <>
-                                    <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`prompt-vis-rank-${i}-${j}`}>{formatMetricNum(m.visibilityRank)}</td>
-                                    <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`prompt-vis-score-${i}-${j}`}>{formatMetricPct(m.visibilityScore)}</td>
-                                    <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`prompt-avg-pos-${i}-${j}`}>{formatMetricNum(m.avgPosition)}</td>
-                                    <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`prompt-cit-share-${i}-${j}`}>{formatMetricPct(m.citationShare)}</td>
-                                    <td className="px-4 py-3 text-sm text-muted-foreground" data-testid={`prompt-cit-rank-${i}-${j}`}>{formatMetricNum(m.citationRank)}</td>
+                                    <td className="px-4 py-2.5 text-xs text-muted-foreground" data-testid={`prompt-vis-rank-${i}-${j}`}>{formatMetricNum(m.visibilityRank)}</td>
+                                    <td className="px-4 py-2.5 text-xs text-muted-foreground" data-testid={`prompt-vis-score-${i}-${j}`}>{formatMetricPct(m.visibilityScore)}</td>
+                                    <td className="px-4 py-2.5 text-xs text-muted-foreground" data-testid={`prompt-avg-pos-${i}-${j}`}>{formatMetricNum(m.avgPosition)}</td>
+                                    <td className="px-4 py-2.5 text-xs text-muted-foreground" data-testid={`prompt-cit-share-${i}-${j}`}>{formatMetricPct(m.citationShare)}</td>
+                                    <td className="px-4 py-2.5 text-xs text-muted-foreground" data-testid={`prompt-cit-rank-${i}-${j}`}>{formatMetricNum(m.citationRank)}</td>
                                   </>
                                 );
                               })()}
-                              <td className="px-4 py-3 text-right">
+                              <td className="px-4 py-2.5 text-right">
                                 {isRunning && (
                                   <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/40 rounded-full pl-2.5 pr-1 py-1">
                                     <Loader2 className="w-3 h-3 animate-spin" />
