@@ -718,9 +718,9 @@ export default function SiteDetail() {
                               onClick={() => setSelectedPromptText(prompt.prompt)}
                               data-testid={`prompt-row-${i}-${j}`}
                             >
-                              <td className="pl-4 py-3" onClick={e => e.stopPropagation()}>
+                              <td className="pl-4 py-3">
                                 <button
-                                  onClick={() => openModelPicker(prompt, topic)}
+                                  onClick={(e) => { e.stopPropagation(); openModelPicker(prompt, topic); }}
                                   disabled={isRunning}
                                   data-testid={`button-run-prompt-${i}-${j}`}
                                   className="flex items-center justify-center w-5 h-5 rounded-full text-muted-foreground hover:text-foreground hover:bg-zinc-200 dark:hover:bg-zinc-700 disabled:opacity-40 transition-colors"
@@ -732,10 +732,11 @@ export default function SiteDetail() {
                                   }
                                 </button>
                               </td>
-                              <td className="pl-2 py-3" onClick={e => e.stopPropagation()}>
+                              <td className="pl-2 py-3">
                                 <input
                                   type="checkbox"
                                   checked={isChecked}
+                                  onClick={e => e.stopPropagation()}
                                   onChange={() => togglePromptSelection(promptKey)}
                                   className="w-3.5 h-3.5 rounded accent-zinc-900 dark:accent-zinc-100 cursor-pointer"
                                   data-testid={`checkbox-prompt-${i}-${j}`}

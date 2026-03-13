@@ -83,7 +83,7 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
         animate={{ x: 0 }}
         exit={{ x: "100%" }}
         transition={{ type: "spring", damping: 30, stiffness: 300 }}
-        className="relative w-full max-w-[720px] bg-background border-l border-border shadow-2xl flex flex-col overflow-hidden"
+        className="relative w-full max-w-[900px] bg-background border-l border-border shadow-2xl flex flex-col overflow-hidden"
         data-testid="prompt-detail-panel"
       >
           <div className="shrink-0 px-6 pt-5 pb-4 border-b border-border">
