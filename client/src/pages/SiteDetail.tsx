@@ -843,7 +843,7 @@ export default function SiteDetail() {
                                 )}
                                 {!isRunning && llmResultsMap.has(prompt.prompt) && (
                                   <span
-                                    className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 rounded-full px-2.5 py-1"
+                                    className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 rounded-full px-2.5 py-1 whitespace-nowrap"
                                     data-testid={`results-badge-${i}-${j}`}
                                   >
                                     <Check className="w-3 h-3" />
