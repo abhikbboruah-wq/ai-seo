@@ -122,9 +122,11 @@ export function computeMetrics(results: LlmResult[], brand: string, siteDomain: 
       const ann = anns[i];
       if (!ann.url) continue;
       const annDomain = extractDomain(ann.url).toLowerCase();
-      domainFreq.set(annDomain, (domainFreq.get(annDomain) || 0) + 1);
+      const isOurs = annDomain === domainClean || annDomain.endsWith("." + domainClean);
+      const rankKey = isOurs ? domainClean : annDomain;
+      domainFreq.set(rankKey, (domainFreq.get(rankKey) || 0) + 1);
 
-      if (annDomain === domainClean || annDomain.endsWith("." + domainClean)) {
+      if (isOurs) {
         ourAnnotations++;
         if (!foundFirst) {
           citationPositions.push(i + 1);
@@ -143,7 +145,7 @@ export function computeMetrics(results: LlmResult[], brand: string, siteDomain: 
     : null;
 
   const sorted = Array.from(domainFreq.entries()).sort((a, b) => b[1] - a[1]);
-  const ourIdx = sorted.findIndex(([d]) => d === domainClean || d.endsWith("." + domainClean));
+  const ourIdx = sorted.findIndex(([d]) => d === domainClean);
   const visibilityRank = ourIdx >= 0 ? ourIdx + 1 : null;
 
   return { visibilityScore, avgPosition, citationShare, citationRank, visibilityRank };
