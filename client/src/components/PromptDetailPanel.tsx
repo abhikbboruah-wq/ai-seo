@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import ReactMarkdown from "react-markdown";
 import { motion } from "framer-motion";
-import { X, ExternalLink, Check, Minus, Loader2, ChevronDown, ChevronRight, Download, Flag, ArrowLeft, Search } from "lucide-react";
+import { X, ExternalLink, Check, Minus, Loader2, ChevronDown, ChevronRight, Download, ArrowLeft, Search } from "lucide-react";
 import { SiAnthropic, SiGooglegemini, SiOpenai, SiPerplexity } from "react-icons/si";
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -197,9 +197,6 @@ function ExecutionDetailView({ result, brand, siteDomain, country, onBack, onClo
                 </span>
               );
             })}
-            <button className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground border border-border rounded-full px-3 py-1 ml-auto" data-testid="report-issue-btn">
-              <Flag className="w-3 h-3" /> Report Issue
-            </button>
           </div>
 
           <div className="flex items-center gap-2 text-sm">
