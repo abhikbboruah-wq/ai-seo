@@ -135,7 +135,7 @@ export function computeMetrics(results: LlmResult[], brand: string, siteDomain: 
 
   const citationShare = totalAnnotations > 0
     ? Math.round((ourAnnotations / totalAnnotations) * 100)
-    : null;
+    : 0;
 
   const citationRank = citationPositions.length > 0
     ? Math.round((citationPositions.reduce((a, b) => a + b, 0) / citationPositions.length) * 10) / 10
