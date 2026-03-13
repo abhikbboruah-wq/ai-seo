@@ -280,8 +280,8 @@ interface PromptDetailPanelProps {
   isRunning: boolean;
   onClose: () => void;
   onStop?: () => void;
-  siteDomain?: string;
-  country?: string | null;
+  siteDomain: string;
+  country: string | null;
 }
 
 export default function PromptDetailPanel({ promptText, results, isRunning, onClose, onStop, siteDomain, country }: PromptDetailPanelProps) {
