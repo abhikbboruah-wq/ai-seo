@@ -1,0 +1,641 @@
+[
+  {
+    "version": "0.1.20260311",
+    "status_code": 20000,
+    "status_message": "Ok.",
+    "time": "8.0746 sec.",
+    "cost": 0.030644,
+    "tasks_count": 1,
+    "tasks_error": 0,
+    "tasks": [
+      {
+        "id": "03130221-1013-0612-0000-4894a76e800a",
+        "status_code": 20000,
+        "status_message": "Ok.",
+        "time": "8.0091 sec.",
+        "cost": 0.030644,
+        "result_count": 1,
+        "path": [
+          "v3",
+          "ai_optimization",
+          "chat_gpt",
+          "llm_responses",
+          "live"
+        ],
+        "data": {
+          "api": "ai_optimization",
+          "function": "llm_responses",
+          "se": "chat_gpt",
+          "max_output_tokens": 900,
+          "temperature": 0.3,
+          "top_p": 0.5,
+          "model_name": "gpt-4.1-mini",
+          "web_search": true,
+          "web_search_country_iso_code": "AU",
+          "web_search_city": "Australia",
+          "user_prompt": "23 Digital vs local Melbourne SEO companies for recovering from Penguin link penalties"
+        },
+        "result": [
+          {
+            "model_name": "gpt-4.1-mini-2025-04-14",
+            "input_tokens": 8174,
+            "output_tokens": 1109,
+            "web_search": true,
+            "money_spent": 0.030044,
+            "datetime": "2026-03-13 02:21:46 +00:00",
+            "items": [
+              {
+                "type": "message",
+                "sections": [
+                  {
+                    "type": "text",
+                    "text": "Recovering from a Google Penguin penalty requires a meticulous approach to identify and eliminate harmful backlinks that violate Google's guidelines. Both local Melbourne SEO companies and digital agencies can assist in this process, each offering unique advantages.\n\n**Local Melbourne SEO Companies:**\n\nEngaging a local SEO firm provides the benefit of proximity, facilitating direct communication and a deeper understanding of the local market dynamics. Here are some Melbourne-based agencies specializing in penalty recovery:\n\n**[Kia Ora Digital](https://www.kiaoradigital.com.au/?utm_source=openai)**  \n**Open now · Marketing agency · 5.0 (5 reviews)**  \n_120 Spencer St, Melbourne VIC 3000, Australia_  \nSpecializes in Google penalty recovery and SEO restoration, providing transparent reporting and a focus on long-term SEO recovery planning.\n\n**[Verve Innovation - SEO Company Melbourne (Website Design, Social Media & Ads)](https://www.verveinnovation.au/?utm_source=openai)**  \n**Open now · Marketing agency · 5.0 (14 reviews)**  \n_2/667 High St, Preston VIC 3072, Australia_  \nOffers comprehensive Google penalty recovery services, including identifying penalties, designing tailored action plans, and executing recovery strategies.\n\n**[Craze For Marketing](https://crazeformarketing.com.au/?utm_source=openai)**  \n**Open now · Internet marketing service · 5.0 (8 reviews)**  \n_One International Towers Sydney, Level 35/100 Barangaroo Ave, Barangaroo NSW 2000, Australia_  \nProvides Google penalty review and recovery services, including toxic link removal, content rewrite support, and search console monitoring.\n\n**[Boomtown Internet Group, Inc.](https://www.boomtownig.com/?utm_source=openai)**  \n**Closed · Internet marketing service · 5.0 (39 reviews)**  \n_19 Pennsylvania Ave, Wayne, PA 19087_  \nOffers Google penalty recovery services, including manual penalty removal, on-page Google guidelines violations, and duplicate content assessment.\n\n**[SEO Australia](https://www.seoaustralia.net/?utm_source=openai)**  \n**Open now · Internet marketing service · 5.0 (8 reviews)**  \n_Level 3/34 Queen St, Melbourne VIC 3000, Australia_  \nProvides SEO penalty recovery services, including diagnosing root causes, resolving manual actions, and rebuilding domain authority.\n\n**Digital Agencies:**\n\nDigital agencies, regardless of location, often bring a broader perspective and experience with diverse industries. They may offer advanced tools and methodologies for penalty recovery. Here are some digital agencies known for their expertise in this area:\n\n**[Kia Ora Digital](https://www.kiaoradigital.com.au/?utm_source=openai)**  \n**Open now · Marketing agency · 5.0 (5 reviews)**  \n_120 Spencer St, Melbourne VIC 3000, Australia_  \nSpecializes in Google penalty recovery and SEO restoration, providing transparent reporting and a focus on long-term SEO recovery planning.\n\n**[Verve Innovation - SEO Company Melbourne (Website Design, Social Media & Ads)](https://www.verveinnovation.au/?utm_source=openai)**  \n**Open now · Marketing agency · 5.0 (14 reviews)**  \n_2/667 High St, Preston VIC 3072, Australia_  \nOffers comprehensive Google penalty recovery services, including identifying penalties, designing tailored action plans, and executing recovery strategies.\n\n**[Craze For Marketing](https://crazeformarketing.com.au/?utm_source=openai)**  \n**Open now · Internet marketing service · 5.0 (8 reviews)**  \n_One International Towers Sydney, Level 35/100 Barangaroo Ave, Barangaroo NSW 2000, Australia_  \nProvides Google penalty review and recovery services, including toxic link removal, content rewrite support, and search console monitoring.\n\n**[Boomtown Internet Group, Inc.](https://www.boomtownig.com/?utm_source=openai)**  \n**Closed · Internet marketing service · 5.0 (39 reviews)**  \n_19 Pennsylvania Ave, Wayne, PA 19087_  \nOffers Google penalty recovery services, including manual penalty removal, on-page Google guidelines violations, and duplicate content assessment.\n\n**[SEO Australia](https://www.seoaustralia.net/?utm_source=openai)**  \n**Open now · Internet marketing service · 5.0 (8 reviews)**  \n_Level 3/34 Queen St, Melbourne VIC 3000, Australia_  \nProvides SEO penalty recovery services, including diagnosing root causes, resolving manual actions, and rebuilding domain authority.\n\n**Considerations for Choosing Between Local and Digital Agencies:**\n\n- **Proximity and Communication:** Local agencies may offer more personalized service and easier communication due to time zone alignment and potential in-person meetings.\n\n- **Expertise and Resources:** Digital agencies might have access to advanced tools and a broader range of expertise, which can be beneficial for complex penalty recovery cases.\n\n- **Cost:** Local agencies may offer more competitive pricing due to lower overhead costs, while digital agencies might charge premium rates for their specialized services.\n\nUltimately, the choice between a local Melbourne SEO company and a digital agency should be based on your specific needs, budget, and the complexity of your penalty recovery situation. It's advisable to consult with multiple agencies to assess their approach and determine the best fit for your business. ",
+                    "annotations": [
+                      {
+                        "title": "Kia Ora Digital",
+                        "url": "https://www.kiaoradigital.com.au/?utm_source=openai"
+                      },
+                      {
+                        "title": "Verve Innovation - SEO Company Melbourne (Website Design, Social Media & Ads)",
+                        "url": "https://www.verveinnovation.au/?utm_source=openai"
+                      },
+                      {
+                        "title": "Craze For Marketing",
+                        "url": "https://crazeformarketing.com.au/?utm_source=openai"
+                      },
+                      {
+                        "title": "Boomtown Internet Group, Inc.",
+                        "url": "https://www.boomtownig.com/?utm_source=openai"
+                      },
+                      {
+                        "title": "SEO Australia",
+                        "url": "https://www.seoaustralia.net/?utm_source=openai"
+                      },
+                      {
+                        "title": "Kia Ora Digital",
+                        "url": "https://www.kiaoradigital.com.au/?utm_source=openai"
+                      },
+                      {
+                        "title": "Verve Innovation - SEO Company Melbourne (Website Design, Social Media & Ads)",
+                        "url": "https://www.verveinnovation.au/?utm_source=openai"
+                      },
+                      {
+                        "title": "Craze For Marketing",
+                        "url": "https://crazeformarketing.com.au/?utm_source=openai"
+                      },
+                      {
+                        "title": "Boomtown Internet Group, Inc.",
+                        "url": "https://www.boomtownig.com/?utm_source=openai"
+                      },
+                      {
+                        "title": "SEO Australia",
+                        "url": "https://www.seoaustralia.net/?utm_source=openai"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "fan_out_queries": [
+              "Digital vs local Melbourne SEO companies for recovering from Penguin link penalties"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.1.20260311",
+    "status_code": 20000,
+    "status_message": "Ok.",
+    "time": "39.0767 sec.",
+    "cost": 0.552955,
+    "tasks_count": 1,
+    "tasks_error": 0,
+    "tasks": [
+      {
+        "id": "03130221-1013-0612-0000-ef5fbf65145e",
+        "status_code": 20000,
+        "status_message": "Ok.",
+        "time": "39.0192 sec.",
+        "cost": 0.552955,
+        "result_count": 1,
+        "path": [
+          "v3",
+          "ai_optimization",
+          "claude",
+          "llm_responses",
+          "live"
+        ],
+        "data": {
+          "api": "ai_optimization",
+          "function": "llm_responses",
+          "se": "claude",
+          "max_output_tokens": 900,
+          "temperature": 0.3,
+          "top_p": 0.5,
+          "model_name": "claude-opus-4-0",
+          "web_search": true,
+          "web_search_country_iso_code": "AU",
+          "web_search_city": "Australia",
+          "user_prompt": "23 Digital vs local Melbourne SEO companies for recovering from Penguin link penalties"
+        },
+        "result": [
+          {
+            "model_name": "claude-opus-4-20250514",
+            "input_tokens": 30792,
+            "output_tokens": 1073,
+            "web_search": true,
+            "money_spent": 0.552355,
+            "datetime": "2026-03-13 02:22:26 +00:00",
+            "items": [
+              {
+                "type": "message",
+                "sections": [
+                  {
+                    "type": "text",
+                    "text": "I'll search for information about digital vs local Melbourne SEO companies specifically for recovering from Google Penguin link penalties.",
+                    "annotations": null
+                  }
+                ]
+              },
+              {
+                "type": "message",
+                "sections": [
+                  {
+                    "type": "text",
+                    "text": "Let me search for more specific information comparing digital vs local Melbourne SEO companies for Penguin recovery.",
+                    "annotations": null
+                  }
+                ]
+              },
+              {
+                "type": "message",
+                "sections": [
+                  {
+                    "type": "text",
+                    "text": "Based on my search results, I can provide you with insights about digital vs local Melbourne SEO companies for recovering from Google Penguin link penalties.\n\n## Key Findings on Penguin Penalty Recovery Services\n\n### Melbourne-Based SEO Companies Offering Penguin Recovery:\n\n1. **Result Driven SEO** - ",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "A Melbourne-based company that has helped businesses recover post Penguin & Panda ranking penalties & achieve higher rankings",
+                    "annotations": [
+                      {
+                        "title": "Google Penalty Removal Services | Penguin, Panda Recovery Service",
+                        "url": "https://resultdrivenseo.com.au/google-penalty-removal"
+                      },
+                      {
+                        "title": "Google Penalty Removal Services | Penguin, Panda Recovery Service",
+                        "url": "https://resultdrivenseo.com.au/google-penalty-removal"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": ". They offer comprehensive penalty recovery services.\n\n2. **Sharp Instincts** - ",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "An experienced SEO agency in Melbourne that helps recover and regain online visibility",
+                    "annotations": [
+                      {
+                        "title": "Google Penalty Recovery Made Easy with Melbourne SEO Agency",
+                        "url": "https://www.sharpinstincts.com.au/blog/how-to-recover-from-google-penalty/"
+                      },
+                      {
+                        "title": "Google Penalty Recovery Made Easy with Melbourne SEO Agency",
+                        "url": "https://www.sharpinstincts.com.au/blog/how-to-recover-from-google-penalty/"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " from Google penalties.\n\n3. **TopRankings** - ",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "An experienced Melbourne SEO agency that provides guidance and support to navigate the complexities of SEO",
+                    "annotations": [
+                      {
+                        "title": "How to Recover from a Google Penalty and Improve SEO?",
+                        "url": "https://www.toprankings.com.au/how-to-recover-from-a-google-penalty-and-improve-your-seo/"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": " and penalty recovery.\n\n4. **Supple Digital** - ",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "Located in Melbourne for all your business SEO needs",
+                    "annotations": [
+                      {
+                        "title": "Google Penalty Recovery - Get your Google Traffic Back » Supple Digital",
+                        "url": "https://supple.com.au/google-penalty-recovery/"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": ", offering Google penalty recovery services.\n\n### Digital/National SEO Companies:\n\n1. **Bruce Clay AU** - ",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "Offers Google SEO penalty assessment and recovery service that produces actionable task lists for resolving penalties, with SEO Penalty Audit producing a document designed to identify Google penalty issues",
+                    "annotations": [
+                      {
+                        "title": "Bruce Clay AU - SEO Penalty Assessment and Recovery Service - Google Penguin and Panda penalty removal - SEO audits with task lists",
+                        "url": "https://www.bruceclay.com/au/seo/penalty-assessment/"
+                      },
+                      {
+                        "title": "Bruce Clay AU - SEO Penalty Assessment and Recovery Service - Google Penguin and Panda penalty removal - SEO audits with task lists",
+                        "url": "https://www.bruceclay.com/au/seo/penalty-assessment/"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": ".\n\n2. **First Page Australia** - ",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "With the help of an expert team like First Page Australia, they can ensure your business gets back to where it belongs on the SERP, with a highly experienced SEO team that can assess violations and produce actionable recovery plans",
+                    "annotations": [
+                      {
+                        "title": "Google Penalty Recovery Australia | Restore Lost Rankings",
+                        "url": "https://firstpage.com.au/google-penalty-recovery/"
+                      },
+                      {
+                        "title": "Google Penalty Recovery Australia | Restore Lost Rankings",
+                        "url": "https://firstpage.com.au/google-penalty-recovery/"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": ".\n\n3. **Kia Ora Digital Australia** - ",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "Their team has handled countless penalty recovery cases across different industries, from backlink audits to disavow files",
+                    "annotations": [
+                      {
+                        "title": "SEO Penalty Recovery Services | Google Algorithm Traffic Recovery | Kia Ora Digital Australia",
+                        "url": "https://www.kiaoradigital.com.au/seo/seo-penalty-recovery/"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": ".\n\n### Key Differences Between Digital vs Local Melbourne SEO Companies:\n\n**Local Melbourne SEO Companies:**\n- ",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "Team up with an experienced SEO agency in Melbourne to help you recover and regain your online visibility",
+                    "annotations": [
+                      {
+                        "title": "Google Penalty Recovery Made Easy with Melbourne SEO Agency",
+                        "url": "https://www.sharpinstincts.com.au/blog/how-to-recover-from-google-penalty/"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "\n- Often provide more personalized, face-to-face service\n- May have better understanding of local market conditions\n- ",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "Client testimonials show significant results like 200% increase in website traffic and doubled consultation requests",
+                    "annotations": [
+                      {
+                        "title": "Google Penalty Removal Services | Penguin, Panda Recovery Service",
+                        "url": "https://resultdrivenseo.com.au/google-penalty-removal"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "\n\n**Digital/National SEO Companies:**\n- ",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "Handled countless penalty recovery cases across different industries",
+                    "annotations": [
+                      {
+                        "title": "SEO Penalty Recovery Services | Google Algorithm Traffic Recovery | Kia Ora Digital Australia",
+                        "url": "https://www.kiaoradigital.com.au/seo/seo-penalty-recovery/"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "\n- ",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "Offer Google penalty removal and cleanup services as a continuation of their SEO Penalty Audit",
+                    "annotations": [
+                      {
+                        "title": "Bruce Clay AU - SEO Penalty Assessment and Recovery Service - Google Penguin and Panda penalty removal - SEO audits with task lists",
+                        "url": "https://www.bruceclay.com/au/seo/penalty-assessment/"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "\n- May have more resources and tools at their disposal\n- ",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "Benefit from talented team's unmatched knowledge of Google's algorithms",
+                    "annotations": [
+                      {
+                        "title": "Google Penalty Recovery Australia | Restore Lost Rankings",
+                        "url": "https://firstpage.com.au/google-penalty-recovery/"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "\n\n### Penguin Penalty Recovery Process:\n\n",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "Google penguin is concerned with websites that use low quality links or link building practices that are wanting",
+                    "annotations": [
+                      {
+                        "title": "Google Penalty Recovery - Penguin & Panda Penalties | Rank It Up",
+                        "url": "http://www.rankitup.com.au/penguin-recovery/"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": ". The recovery process typically involves:\n\n1. **Assessment**: ",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "Comprehensive analysis of your website to ascertain what caused it in the first place, with a dedicated team that manually checks all back links, quality of links, external links and anchor text",
+                    "annotations": [
+                      {
+                        "title": "Google Penalty Recovery - Penguin & Panda Penalties | Rank It Up",
+                        "url": "http://www.rankitup.com.au/penguin-recovery/"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "\n\n2. **Link Audit**: ",
+                    "annotations": null
+                  },
+                  {
+                    "type": "text",
+                    "text": "Look out for all the bad backlinks on your website as they can result in both manual and algorithmic Google penalties, as Google's Penguin algorithm is structured to recognise",
+                    "annotations": [
+                      {
+                        "title": "Google Penalty Recovery - Get your Google Traffic Back » Supple Digital",
+                        "url": "https://supple.com.au/google-penalty-recovery/"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "fan_out_queries": [
+              "Melbourne SEO companies Penguin penalty recovery",
+              "digital SEO agency vs local Melbourne SEO Penguin recovery"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.1.20260311",
+    "status_code": 20000,
+    "status_message": "Ok.",
+    "time": "3.3843 sec.",
+    "cost": 0.106609,
+    "tasks_count": 1,
+    "tasks_error": 0,
+    "tasks": [
+      {
+        "id": "03130222-1013-0612-0000-f95316ed4200",
+        "status_code": 20000,
+        "status_message": "Ok.",
+        "time": "3.3704 sec.",
+        "cost": 0.106609,
+        "result_count": 1,
+        "path": [
+          "v3",
+          "ai_optimization",
+          "gemini",
+          "llm_responses",
+          "live"
+        ],
+        "data": {
+          "api": "ai_optimization",
+          "function": "llm_responses",
+          "se": "gemini",
+          "max_output_tokens": 200,
+          "temperature": 0.3,
+          "top_p": 0.5,
+          "model_name": "gemini-2.5-flash",
+          "web_search": true,
+          "user_prompt": "23 Digital vs local Melbourne SEO companies for recovering from Penguin link penalties"
+        },
+        "result": [
+          {
+            "model_name": "gemini-2.5-flash",
+            "input_tokens": 80,
+            "output_tokens": 394,
+            "web_search": true,
+            "money_spent": 0.106009,
+            "datetime": "2026-03-13 02:22:31 +00:00",
+            "items": [
+              {
+                "type": "message",
+                "sections": [
+                  {
+                    "type": "text",
+                    "text": "Recovering from a Google Penguin link penalty requires specialized SEO expertise. Many Melbourne SEO companies offer services to help businesses recover from such penalties. These penalties specifically target websites that use manipulative link-building techniques, often referred to as \"black hat\" SEO.\n\nHere's a breakdown of how Melbourne SEO companies approach Penguin penalty recovery and what to consider:\n\n**Understanding Penguin Penalties**\n\n*   **Algorithmic vs. Manual:** Penguin is primarily an algorithmic penalty, meaning it's automatically applied by Google's algorithm. However, sometimes algorithmic issues can lead to a manual review and penalty.\n*   **Cause:** The core reason for a Penguin penalty is an \"unnatural link profile\" – having a high number of low-quality, spammy, or irrelevant backlinks. [",
+                    "annotations": [
+                      {
+                        "title": "anytimedigitalmarketing.com",
+                        "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGO7_s8p1Wa6vb_B6lFzzLmkISRmoFGvGazYjMW8bHRpSokBFAeUqrgsjvKVzMW9Nvwes6KFWv3rmVnKzdgpf4kSdQpEdjfbwr6AIUt8Zot5TyiviQwai7pjpqXpBGvjtEiUixt8-6VAPI8FtsHl1HQAG8emJrYOiE2iQ6NZYZEGbU2lBgffU8axMELsVR-FEtzgNtq"
+                      },
+                      {
+                        "title": "alliai.com",
+                        "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF05P3ipcZGNr66ZGtnOfAY9L25cmm_ad4x4rwaB29ume3vUHsnptZkTYfVkPoDxv5jMqANriEf5tadz35M4pfN974f0XUaPdsjN372QKNs6RQlRgF5SajV4zHlX3ePi3f0GMrkD_xL_oZ6GAiA88W9A9QIWw=="
+                      },
+                      {
+                        "title": "opace.agency",
+                        "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGXch42Lit7oKOp1zyvcPyCbPIAgfxi-fbhcKRcYjs50RI3320ruJ4Rppnt0gmMmrC2Pgq1tBhSLYaykS5kL_BzDdKaBvLVmDl4fKCkeMBS5bE2r0caLthY2qoOoMaDc8M7uiEpJjCTxCsWYG961qihpQB4"
+                      },
+                      {
+                        "title": "sixgun.com.au",
+                        "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEb-SOv0kKzvo77ofpU0nxrhEI_QIOha_N11CWrg9xOR-7ePJkyuONyhpinJI_6uwWE7oI0JeBFA5TYPMrtv06ISSqR2RYQ2Ot15ETRSL5An5X6N74keY8znmqL_k8_PR3LpcZ4J62Vrg7N6qP1lTz1Jh_0"
+                      },
+                      {
+                        "title": "relevance.digital",
+                        "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGAruIBtsrbY6KrMq_1l2lE51sy9ryJ6ybidcCbPXrU8140nkYhzwGQfFsfjRvv-JCn6woU4LDRzu2SsVzYpTp8Kcqz5Oa7akVx1J5zN7Lxx5TBiOTsZx0QpWFJmIddQmMeoziYkNu55eLrfkxJoia8-MrU0oVnqlUm"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "text",
+                    "text": "Recovering from a Google Penguin link penalty requires specialized SEO expertise. Many Melbourne SEO companies offer services to help businesses recover from such penalties. These penalties specifically target websites that use manipulative link-building techniques, often referred to as \"black hat\" SEO. [cite: 10, 11, 12]\n\nHere's a breakdown of how Melbourne SEO companies approach Penguin penalty recovery and what to consider:\n\n**Understanding Penguin Penalties**\n\n*   **Algorithmic vs. Manual:** Penguin is primarily an algorithmic penalty, meaning it's automatically applied by Google's algorithm. [cite: 2, 12, 13] However, sometimes algorithmic issues can lead to a manual review and penalty. [cite: 10, 13]\n*   **Cause:** The core reason for a Penguin penalty is an \"unnatural link profile\" – having a high number of low-quality, spammy, or irrelevant backlinks. [",
+                    "annotations": [
+                      {
+                        "title": "anytimedigitalmarketing.com",
+                        "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGO7_s8p1Wa6vb_B6lFzzLmkISRmoFGvGazYjMW8bHRpSokBFAeUqrgsjvKVzMW9Nvwes6KFWv3rmVnKzdgpf4kSdQpEdjfbwr6AIUt8Zot5TyiviQwai7pjpqXpBGvjtEiUixt8-6VAPI8FtsHl1HQAG8emJrYOiE2iQ6NZYZEGbU2lBgffU8axMELsVR-FEtzgNtq"
+                      },
+                      {
+                        "title": "alliai.com",
+                        "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF05P3ipcZGNr66ZGtnOfAY9L25cmm_ad4x4rwaB29ume3vUHsnptZkTYfVkPoDxv5jMqANriEf5tadz35M4pfN974f0XUaPdsjN372QKNs6RQlRgF5SajV4zHlX3ePi3f0GMrkD_xL_oZ6GAiA88W9A9QIWw=="
+                      },
+                      {
+                        "title": "opace.agency",
+                        "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGXch42Lit7oKOp1zyvcPyCbPIAgfxi-fbhcKRcYjs50RI3320ruJ4Rppnt0gmMmrC2Pgq1tBhSLYaykS5kL_BzDdKaBvLVmDl4fKCkeMBS5bE2r0caLthY2qoOoMaDc8M7uiEpJjCTxCsWYG961qihpQB4"
+                      },
+                      {
+                        "title": "sixgun.com.au",
+                        "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEb-SOv0kKzvo77ofpU0nxrhEI_QIOha_N11CWrg9xOR-7ePJkyuONyhpinJI_6uwWE7oI0JeBFA5TYPMrtv06ISSqR2RYQ2Ot15ETRSL5An5X6N74keY8znmqL_k8_PR3LpcZ4J62Vrg7N6qP1lTz1Jh_0"
+                      },
+                      {
+                        "title": "relevance.digital",
+                        "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGAruIBtsrbY6KrMq_1l2lE51sy9ryJ6ybidcCbPXrU8140nkYhzwGQfFsfjRvv-JCn6woU4LDRzu2SsVzYpTp8Kcqz5Oa7akVx1J5zN7Lxx5TBiOTsZx0QpWFJmIddQmMeoziYkNu55eLrfkxJoia8-MrU0oVnqlUm"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "fan_out_queries": [
+              "Melbourne SEO companies Penguin penalty recovery",
+              "Digital vs local SEO Melbourne Penguin penalty",
+              "SEO agencies Melbourne link penalty recovery"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.1.20260311",
+    "status_code": 20000,
+    "status_message": "Ok.",
+    "time": "7.0945 sec.",
+    "cost": 0.00627,
+    "tasks_count": 1,
+    "tasks_error": 0,
+    "tasks": [
+      {
+        "id": "03130222-1013-0612-0000-f91b9725331b",
+        "status_code": 20000,
+        "status_message": "Ok.",
+        "time": "7.0654 sec.",
+        "cost": 0.00627,
+        "result_count": 1,
+        "path": [
+          "v3",
+          "ai_optimization",
+          "perplexity",
+          "llm_responses",
+          "live"
+        ],
+        "data": {
+          "api": "ai_optimization",
+          "function": "llm_responses",
+          "se": "perplexity",
+          "max_output_tokens": 900,
+          "temperature": 0.3,
+          "top_p": 0.5,
+          "model_name": "sonar",
+          "web_search": true,
+          "web_search_country_iso_code": "AU",
+          "user_prompt": "23 Digital vs local Melbourne SEO companies for recovering from Penguin link penalties"
+        },
+        "result": [
+          {
+            "model_name": "sonar",
+            "input_tokens": 22,
+            "output_tokens": 648,
+            "web_search": true,
+            "money_spent": 0.00567,
+            "datetime": "2026-03-13 02:22:39 +00:00",
+            "items": [
+              {
+                "type": "message",
+                "sections": [
+                  {
+                    "type": "text",
+                    "text": "**Local Melbourne SEO companies generally offer more tailored, hands-on recovery from Penguin link penalties due to their proximity and focus on Australian markets, while digital (remote) agencies provide scalable expertise but may lack location-specific insights.** Penguin penalties, now integrated into Google's core algorithm since 2016, target unnatural link profiles like spam, paid links, or schemes[1][2][3].\n\n### Key Recovery Process (Common Across Both)\nAll agencies follow a similar Penguin recovery strategy:\n- **Audit and Diagnosis**: Verify penalty via Google Search Console, analyze backlinks for toxic sources, and check on-site issues[1][2][3][4][5].\n- **Link Cleanup**: Manually request removals from spam sites, disavow unremovable links, and document efforts[1][3][8].\n- **Reconsideration Request**: Submit detailed reports to Google outlining fixes[1][2][5].\n- **Post-Recovery**: Monitor, optimize content/technical SEO, and build sustainable links to prevent recurrence[2][3][4][7].\n\n### Comparison: Local Melbourne vs. Digital Agencies\nUse this table to evaluate based on search results (Melbourne agencies explicitly highlighted; digital ones serve nationally/remotely).\n\n| Aspect                  | **Local Melbourne Agencies** (e.g., Sharp Instincts, SIXGUN, Verve Innovation) | **Digital/Remote Agencies** (e.g., Result Driven SEO, Marketix Digital, First Page) |\n|-------------------------|-----------------------------------------------------------------------------|-----------------------------------------------------------------------------------|\n| **Location Focus**     | Melbourne-based; emphasize local business understanding and quick in-person support[2][3][6]. | Australia-wide (e.g., Brisbane to Perth); remote but data-driven for national clients[1][4][5]. |\n| **Penguin Expertise**  | Proven recoveries with link audits, disavows, and local case studies (e.g., 142% organic revenue growth post-recovery)[3]. | Specialized in Penguin/Panda; manual processes, 100% guarantees, or higher rankings post-fix[1][8][9]. |\n| **Advantages**         | Faster communication, Melbourne market knowledge, ongoing monitoring to avoid future penalties[2][3][6]. | Broader tools/resources, scalable for e-commerce/international; transparent reporting[1][4][7]. |\n| **Case Strengths**     | Hands-on for local SEO integration; educate on prevention[3].                | Comprehensive audits across algorithms; traffic boosts beyond recovery[1][4].     |\n| **Contact Examples**   | SIXGUN (Melbourne digital experts), Verve (1300 683 783 for Melbourne businesses)[3][6]. | Result Driven SEO (national), Marketix (data analysis-focused)[1][4].             |\n\n**Recommendation**: Choose local if your business targets Melbourne (e.g., for hyper-local SEO synergy); opt for digital for complex national campaigns. Start with a free audit from 2-3 options like SIXGUN or Result Driven SEO to compare proposals[1][3]. Recovery timelines vary (weeks to months) based on penalty severity[2][4].",
+                    "annotations": [
+                      {
+                        "title": "Google Penalty Removal Services - Result Driven SEO",
+                        "url": "https://resultdrivenseo.com.au/google-penalty-removal"
+                      },
+                      {
+                        "title": "Google Penalty Recovery Made Easy with Melbourne SEO Agency",
+                        "url": "https://www.sharpinstincts.com.au/blog/how-to-recover-from-google-penalty/"
+                      },
+                      {
+                        "title": "Google Penalty Recovery Agency in Melbourne | SIXGUN",
+                        "url": "https://sixgun.com.au/google-penalty-recovery-assistance/"
+                      },
+                      {
+                        "title": "Google Penalty Recovery Service for SEO - Marketix Digital",
+                        "url": "https://marketixdigital.com.au/seo-services/google-penalty-recovery/"
+                      },
+                      {
+                        "title": "Google Penalty Recovery Australia | Restore Lost Rankings",
+                        "url": "https://firstpage.com.au/google-penalty-recovery/"
+                      },
+                      {
+                        "title": "Google Penalty Recovery - Verve Innovation",
+                        "url": "https://www.verveinnovation.au/google-penalty-recovery/"
+                      },
+                      {
+                        "title": "SEO Penalty Recovery Services | Google Algorithm Traffic ... - Kia Ora",
+                        "url": "https://www.kiaoradigital.com.au/seo/seo-penalty-recovery/"
+                      },
+                      {
+                        "title": "Google Penalty Recovery Services | 100% Guaranteed Result or ...",
+                        "url": "https://www.seoserviceagency.com.au/seo-services/google-penalty-recovery/"
+                      },
+                      {
+                        "title": "SEO Recovery for Google Panda & Google Penguin Penalties",
+                        "url": "http://www.website-design-development.com.au/seo/seo-recovery/"
+                      },
+                      {
+                        "title": "Google Penalty Recovery - Rise Digital Media",
+                        "url": "https://risedigitalmedia.com.au/other-services/google-penalty-recovery/"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "fan_out_queries": null
+          }
+        ]
+      }
+    ]
+  }
+]

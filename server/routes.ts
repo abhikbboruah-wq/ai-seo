@@ -355,10 +355,11 @@ export async function registerRoutes(
             inputTokens = inputTokens || result.input_tokens || 0;
             outputTokens = outputTokens || result.output_tokens || 0;
             fanOutQueries = fanOutQueries.length > 0 ? fanOutQueries : (result.fan_out_queries ?? []);
-            const section = result?.items?.[0]?.sections?.[0];
-            if (section) {
-              responseText = responseText || section.text || '';
-              annotations = annotations.length > 0 ? annotations : (section.annotations ?? []);
+            // Claude (and others) may spread text+annotations across multiple items/sections
+            if (!responseText && annotations.length === 0) {
+              const allSections = (result.items ?? []).flatMap((it: any) => it.sections ?? []);
+              responseText = allSections.map((s: any) => s.text ?? '').join('');
+              annotations = allSections.flatMap((s: any) => Array.isArray(s.annotations) ? s.annotations : []);
             }
           }
         }
