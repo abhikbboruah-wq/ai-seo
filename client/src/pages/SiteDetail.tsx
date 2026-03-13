@@ -763,7 +763,9 @@ export default function SiteDetail() {
                                 }
                                 Run all
                               </button>
-                              <span className="text-sm font-semibold text-foreground">{prompts.length}</span>
+                              <span className="text-sm font-semibold text-foreground">
+                                {prompts.reduce((sum, p) => sum + (llmResultsMap.get(p.prompt)?.length ?? 0), 0)}
+                              </span>
                             </div>
                           </td>
                         </tr>
