@@ -151,6 +151,16 @@ export function computeMetrics(results: LlmResult[], brand: string, siteDomain: 
   return { visibilityScore, avgPosition, citationShare, citationRank, visibilityRank };
 }
 
+export function getRootDomain(hostname: string): string {
+  const parts = hostname.replace(/^www\./, "").toLowerCase().split(".");
+  if (parts.length <= 2) return parts.join(".");
+  const ccSlds = ["com", "co", "org", "net", "gov", "edu", "ac"];
+  if (parts.length >= 3 && ccSlds.includes(parts[parts.length - 2])) {
+    return parts.slice(-3).join(".");
+  }
+  return parts.slice(-2).join(".");
+}
+
 export interface AnnotationDomain {
   domain: string;
   faviconUrl: string;
@@ -163,13 +173,14 @@ export function getUniqueAnnotationDomains(annotations: unknown): AnnotationDoma
   const result: AnnotationDomain[] = [];
   for (const a of anns) {
     if (!a.url) continue;
-    const domain = extractDomain(a.url).toLowerCase();
-    if (seen.has(domain)) continue;
-    seen.add(domain);
+    const hostname = extractDomain(a.url).toLowerCase();
+    const root = getRootDomain(hostname);
+    if (seen.has(root)) continue;
+    seen.add(root);
     result.push({
-      domain,
-      faviconUrl: `https://www.google.com/s2/favicons?domain=${domain}&sz=32`,
-      initial: domain.charAt(0).toUpperCase(),
+      domain: root,
+      faviconUrl: `https://www.google.com/s2/favicons?domain=${root}&sz=32`,
+      initial: root.charAt(0).toUpperCase(),
     });
   }
   return result;

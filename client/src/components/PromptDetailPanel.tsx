@@ -28,6 +28,50 @@ function formatDate(d: string | Date | null) {
   return date.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" });
 }
 
+const MAX_FAVICONS = 4;
+
+function FaviconIcon({ domain, faviconUrl, initial }: { domain: string; faviconUrl: string; initial: string }) {
+  const [errored, setErrored] = useState(false);
+  if (errored) {
+    return (
+      <span
+        title={domain}
+        className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-zinc-200 dark:bg-zinc-700 text-[10px] font-medium text-muted-foreground"
+      >
+        {initial}
+      </span>
+    );
+  }
+  return (
+    <img
+      src={faviconUrl}
+      alt={domain}
+      title={domain}
+      className="w-6 h-6 rounded-full bg-zinc-100 dark:bg-zinc-800 object-contain"
+      onError={() => setErrored(true)}
+    />
+  );
+}
+
+function MentionFavicons({ annotations }: { annotations: unknown }) {
+  const domains = getUniqueAnnotationDomains(annotations);
+  if (domains.length === 0) return <span className="text-sm text-muted-foreground">—</span>;
+  const shown = domains.slice(0, MAX_FAVICONS);
+  const overflow = domains.length - MAX_FAVICONS;
+  return (
+    <span className="inline-flex items-center gap-1">
+      {shown.map(d => (
+        <FaviconIcon key={d.domain} domain={d.domain} faviconUrl={d.faviconUrl} initial={d.initial} />
+      ))}
+      {overflow > 0 && (
+        <span className="inline-flex items-center justify-center h-6 px-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[10px] font-medium text-muted-foreground">
+          +{overflow}
+        </span>
+      )}
+    </span>
+  );
+}
+
 const COUNTRY_FLAGS: Record<string, string> = {
   AU: "🇦🇺", US: "🇺🇸", GB: "🇬🇧", CA: "🇨🇦", NZ: "🇳🇿", IN: "🇮🇳", SG: "🇸🇬", DE: "🇩🇪", FR: "🇫🇷",
 };
@@ -610,40 +654,7 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
                             </td>
                             <td className="py-2.5 px-3 text-sm text-muted-foreground">{position != null ? `#${position}` : "--"}</td>
                             <td className="py-2.5 px-3" data-testid={`mentions-cell-${r.id}`}>
-                              {(() => {
-                                const domains = getUniqueAnnotationDomains(r.annotations);
-                                if (domains.length === 0) return <span className="text-sm text-muted-foreground">—</span>;
-                                const MAX_SHOWN = 4;
-                                const shown = domains.slice(0, MAX_SHOWN);
-                                const overflow = domains.length - MAX_SHOWN;
-                                return (
-                                  <span className="inline-flex items-center gap-1">
-                                    {shown.map(d => (
-                                      <img
-                                        key={d.domain}
-                                        src={d.faviconUrl}
-                                        alt={d.domain}
-                                        title={d.domain}
-                                        className="w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 object-contain"
-                                        onError={e => {
-                                          const el = e.currentTarget;
-                                          el.style.display = "none";
-                                          const fb = document.createElement("span");
-                                          fb.className = "inline-flex items-center justify-center w-5 h-5 rounded-full bg-zinc-200 dark:bg-zinc-700 text-[10px] font-medium text-muted-foreground";
-                                          fb.textContent = d.initial;
-                                          fb.title = d.domain;
-                                          el.parentElement?.insertBefore(fb, el);
-                                        }}
-                                      />
-                                    ))}
-                                    {overflow > 0 && (
-                                      <span className="inline-flex items-center justify-center h-5 px-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[10px] font-medium text-muted-foreground">
-                                        +{overflow}
-                                      </span>
-                                    )}
-                                  </span>
-                                );
-                              })()}
+                              <MentionFavicons annotations={r.annotations} />
                             </td>
                             <td className="py-2.5 px-3 text-sm text-foreground max-w-[200px] truncate" title={r.responseText ?? ""}>
                               {r.responseText ? r.responseText.slice(0, 80) + (r.responseText.length > 80 ? "…" : "") : "--"}
