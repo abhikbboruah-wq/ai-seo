@@ -9,7 +9,7 @@ import {
   BarChart, Bar, Cell, Legend,
 } from "recharts";
 import type { LlmResult } from "@shared/schema";
-import { extractDomain, getBrandName, buildFlexiblePattern, getBrandMentionInfo } from "@/lib/brandUtils";
+import { extractDomain, getBrandName, buildFlexiblePattern, getBrandMentionInfo, getFirstMentionListPosition } from "@/lib/brandUtils";
 
 const AI_MODELS = [
   { id: "chatGPT", label: "ChatGPT", Icon: SiOpenai, color: "#10A37F" },
@@ -501,6 +501,7 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
                       {results.map(r => {
                         const model = getModelDef(r.llm);
                         const mentioned = getBrandMentionInfo(r.responseText, brand, siteDomain).mentioned;
+                        const position = getFirstMentionListPosition(r.responseText, brand, siteDomain);
                         return (
                           <tr
                             key={r.id}
@@ -520,7 +521,7 @@ export default function PromptDetailPanel({ promptText, results, isRunning, onCl
                                 </span>
                               )}
                             </td>
-                            <td className="py-2.5 px-3 text-sm text-muted-foreground">--</td>
+                            <td className="py-2.5 px-3 text-sm text-muted-foreground">{position != null ? `#${position}` : "--"}</td>
                             <td className="py-2.5 px-3 text-sm text-foreground max-w-[200px] truncate" title={r.responseText ?? ""}>
                               {r.responseText ? r.responseText.slice(0, 80) + (r.responseText.length > 80 ? "…" : "") : "--"}
                             </td>
